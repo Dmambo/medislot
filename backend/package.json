@@ -2,15 +2,27 @@
   "name": "medislot-backend",
   "version": "0.1.0",
   "private": true,
-  "description": "MediSlot API – Node.js + Express + TypeScript + Prisma",
+  "description": "MediSlot API – Node.js + Express + TypeScript + PostgreSQL (pg)",
   "main": "dist/server.js",
+  "engines": {
+    "node": ">=22"
+  },
   "scripts": {
-    "dev": "tsx watch src/server.ts",
+    "dev": "tsx watch --env-file=.env src/server.ts",
     "build": "tsc",
     "start": "node dist/server.js",
     "test": "jest",
-    "prisma:migrate": "prisma migrate dev",
-    "prisma:generate": "prisma generate",
-    "db:seed": "prisma db execute --file ../database/seed.sql"
+    "db:schema": "node --env-file=.env scripts/run-sql.mjs ../database/schema.sql",
+    "db:seed": "node --env-file=.env scripts/run-sql.mjs ../database/seed.sql",
+    "db:setup": "node --env-file=.env scripts/run-sql.mjs ../database/schema.sql ../database/seed.sql"
+  },
+  "dependencies": {
+    "pg": "^8.23.1"
+  },
+  "devDependencies": {
+    "@types/node": "^24.0.0",
+    "@types/pg": "^8.23.1",
+    "tsx": "^4.23.15",
+    "typescript": "~5.9.3"
   }
 }
