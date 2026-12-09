@@ -1,0 +1,93 @@
+<div class="page admin">
+  <header class="admin-head">
+    <div>
+      <h1 class="display">Rendez-vous</h1>
+      <p class="muted">{{ total() }} rendez-vous{{ hasFilters() ? ' (filtrés)' : '' }}</p>
+    </div>
+    @if (hasFilters()) {
+      <button type="button" class="btn btn--light btn--sm" (click)="reset()">Effacer les filtres</button>
+    }
+  </header>
+
+  <div class="filters" role="search">
+    <input class="input" type="search" aria-label="Nom du patient" placeholder="Nom du patient" [ngModel]="q()" (ngModelChange)="set(q, $event)">
+    <select class="input" aria-label="Centre" [ngModel]="centreId()" (ngModelChange)="onCentre($event)">
+      <option [ngValue]="null">Tous les centres</option>
+      @for (c of centres.value(); track c.id) { <option [ngValue]="c.id">{{ c.nom }}</option> }
+    </select>
+    <select class="input" aria-label="Médecin" [ngModel]="medecinId()" (ngModelChange)="set(medecinId, $event)">
+      <option [ngValue]="null">Tous les médecins</option>
+      @for (m of medecins.value(); track m.id) { <option [ngValue]="m.id">{{ m.nom }}</option> }
+    </select>
+    <select class="input" aria-label="Statut" [ngModel]="statut()" (ngModelChange)="set(statut, $event)">
+      <option value="">Tous les statuts</option>
+      <option value="CONFIRME">Confirmés</option>
+      <option value="TERMINE">Terminés</option>
+      <option value="ABSENT_PATIENT">Patient absent</option>
+      <option value="ANNULE">Annulés</option>
+    </select>
+    <label class="date"><span>Du</span><input class="input" type="date" [ngModel]="from()" (ngModelChange)="set(from, $event)"></label>
+    <label class="date"><span>Au</span><input class="input" type="date" [ngModel]="to()" (ngModelChange)="set(to, $event)"></label>
+  </div>
+
+  @if (result.isLoading() && !result.hasValue()) {
+    @for (i of [1, 2, 3, 4]; track i) { <div class="skeleton row-skeleton"></div> }
+  } @else if (result.error()) {
+    <div class="alert alert--danger" role="alert"><ms-icon name="warning" />Impossible de charger les rendez-vous.</div>
+  } @else {
+    <div class="table" role="table" aria-label="Rendez-vous" [class.loading]="result.isLoading()">
+      <div class="row row--head" role="row">
+        <span role="columnheader">Date</span>
+        <span role="columnheader">Patient</span>
+        <span role="columnheader">Médecin</span>
+        <span role="columnheader">Centre</span>
+        <span role="columnheader">Statut</span>
+        <span role="columnheader"><span class="sr-only">Actions</span></span>
+      </div>
+      @for (r of items(); track r.id) {
+        <div class="row" role="row">
+          <span role="cell" class="c-date"><strong>{{ time(r.debut) }}</strong>{{ day(r.debut) }}</span>
+          <span role="cell" class="c-patient"><strong>{{ r.patient.nom }}</strong>@if (r.motif) { <span>{{ r.motif }}</span> }</span>
+          <span role="cell" class="c-doc"><strong>{{ r.medecin.nom }}</strong><span>{{ r.specialite.nom }}</span></span>
+          <span role="cell" class="c-centre">{{ r.centre.nom }}</span>
+          <span role="cell" class="c-statut">
+            <ms-status-badge [statut]="r.statut" />
+            @if (r.statut === 'ANNULE') { <span class="note">{{ cancelNote(r) }}</span> }
+          </span>
+          @if (r.statut === 'ANNULE') { <span role="cell" class="c-note">{{ cancelNote(r) }}</span> }
+          <span role="cell" class="c-actions">
+            @if (canCancel(r)) {
+              <button type="button" class="btn btn--sm btn--danger" (click)="askCancel(r)">Annuler</button>
+            }
+          </span>
+        </div>
+      } @empty {
+        <ms-empty-state icon="calendar" title="Aucun rendez-vous" text="Aucun résultat avec ces filtres." />
+      }
+    </div>
+
+    @if (pages() > 1) {
+      <nav class="pager" aria-label="Pagination">
+        <button type="button" class="btn btn--light btn--sm" [disabled]="page() === 1" (click)="page.set(page() - 1)"><ms-icon name="back" [size]="16" />Précédent</button>
+        <span>Page {{ page() }} / {{ pages() }}</span>
+        <button type="button" class="btn btn--light btn--sm" [disabled]="page() === pages()" (click)="page.set(page() + 1)">Suivant<ms-icon name="next" [size]="16" /></button>
+      </nav>
+    }
+  }
+</div>
+
+<dialog #dialog class="dialog" aria-labelledby="rdv-dlg" (close)="toCancel.set(null)">
+  @if (toCancel(); as r) {
+    <h2 id="rdv-dlg">Annuler ce rendez-vous ?</h2>
+    <p class="muted">{{ r.patient.nom }} avec {{ r.medecin.nom }}, {{ day(r.debut) }} à {{ time(r.debut) }}. Le patient verra la raison.</p>
+    @if (error()) { <div class="alert alert--danger" role="alert"><ms-icon name="warning" />{{ error() }}</div> }
+    <div class="field">
+      <label for="adm-reason">Raison</label>
+      <input id="adm-reason" class="input" maxlength="500" placeholder="Ex. : fermeture exceptionnelle du centre" [ngModel]="reason()" (ngModelChange)="reason.set($event)">
+    </div>
+    <div class="dialog__actions">
+      <button type="button" class="btn btn--light btn--sm" (click)="close()">Retour</button>
+      <button type="button" class="btn btn--sm btn-danger" [disabled]="cancelling()" (click)="confirmCancel()">Annuler le RDV</button>
+    </div>
+  }
+</dialog>

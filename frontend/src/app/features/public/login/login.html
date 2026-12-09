@@ -1,0 +1,55 @@
+<div class="page page--narrow auth">
+  <div class="auth__head">
+    <h1 class="display">Connexion</h1>
+    <p class="muted">Patients, médecins et administrateurs.</p>
+  </div>
+
+  @if (expiree()) {
+    <div class="alert alert--warning" role="status"><ms-icon name="clock" />Votre session a expiré. Reconnectez-vous.</div>
+  }
+  @if (retour()?.startsWith('/reserver')) {
+    <div class="alert alert--info" role="status"><ms-icon name="info" />Connectez-vous pour confirmer votre rendez-vous. Votre choix est conservé.</div>
+  }
+
+  <form class="card auth__form" [formGroup]="form" (ngSubmit)="submit()" novalidate>
+    @if (error()) {
+      <div class="alert alert--danger" role="alert"><ms-icon name="warning" />{{ error() }}</div>
+    }
+
+    <div class="field">
+      <label for="email">Adresse e-mail</label>
+      <input id="email" type="email" class="input" formControlName="email" autocomplete="email"
+             [class.is-invalid]="form.controls.email.touched && form.controls.email.invalid">
+      @if (form.controls.email.touched && form.controls.email.invalid) {
+        <span class="error">Saisissez une adresse e-mail valide.</span>
+      }
+    </div>
+
+    <div class="field">
+      <label for="pwd">Mot de passe</label>
+      <input id="pwd" type="password" class="input" formControlName="motDePasse" autocomplete="current-password"
+             [class.is-invalid]="form.controls.motDePasse.touched && form.controls.motDePasse.invalid">
+      @if (form.controls.motDePasse.touched && form.controls.motDePasse.invalid) {
+        <span class="error">Le mot de passe est obligatoire.</span>
+      }
+    </div>
+
+    <button type="submit" class="btn btn--dark btn--block" [disabled]="loading()">
+      {{ loading() ? 'Connexion…' : 'Se connecter' }}
+    </button>
+
+    <p class="auth__switch">Pas encore de compte ? <a [routerLink]="['/inscription']" [queryParams]="{ retour: retour() }">Créer un compte patient</a></p>
+  </form>
+
+  <section class="tests" aria-labelledby="tests-title">
+    <h2 id="tests-title">Comptes de test</h2>
+    <p class="muted">Un clic remplit le formulaire (mot de passe : MediSlot2026!).</p>
+    <div class="tests__list">
+      @for (c of comptes; track c.email) {
+        <button type="button" class="tests__item" (click)="fill(c.email)">
+          <strong>{{ c.role }}</strong><span>{{ c.email }}</span>
+        </button>
+      }
+    </div>
+  </section>
+</div>

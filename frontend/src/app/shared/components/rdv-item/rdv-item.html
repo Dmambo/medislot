@@ -1,0 +1,50 @@
+<div class="item">
+  <div class="item__time">{{ time() }}</div>
+  <div class="item__body">
+    <div class="item__top">
+      <strong>{{ rdv().patient.nom }}</strong>
+      @if (highlight() && rdv().statut === 'CONFIRME') {
+        <span class="next">À venir</span>
+      } @else {
+        <ms-status-badge [statut]="rdv().statut" />
+      }
+    </div>
+    @if (rdv().motif) {
+      <p class="item__motif">« {{ rdv().motif }} »</p>
+    }
+    @if (rdv().patient.telephone; as tel) {
+      <a class="item__tel" [href]="'tel:' + tel.split(' ').join('')"><ms-icon name="phone" [size]="14" />{{ tel }}</a>
+    }
+    @if (rdv().statut === 'ANNULE') {
+      <p class="item__note">{{ cancelNote() }}</p>
+    }
+
+    @if (canClose()) {
+      <div class="item__actions">
+        <button type="button" class="act act--dark" [disabled]="busy()" (click)="markDone()"><ms-icon name="check" [size]="16" />Terminé</button>
+        <button type="button" class="act" [disabled]="busy()" (click)="markNoShow()">Patient absent</button>
+      </div>
+    } @else if (canCancel()) {
+      <div class="item__actions">
+        <button type="button" class="act act--ghost" [disabled]="busy()" (click)="openCancel()">Annuler</button>
+      </div>
+    }
+  </div>
+</div>
+
+<dialog #dialog class="dialog" aria-labelledby="cancel-title">
+  <h2 id="cancel-title">Annuler le rendez-vous de {{ time() }} ?</h2>
+  <p class="muted">{{ rdv().patient.nom }} verra l’annulation et la raison dans « Mes RDV ».</p>
+  @if (dialogError()) {
+    <div class="alert alert--danger" role="alert"><ms-icon name="warning" />{{ dialogError() }}</div>
+  }
+  <div class="field">
+    <label [for]="'reason-' + rdv().id">Raison</label>
+    <input [id]="'reason-' + rdv().id" class="input" maxlength="500" placeholder="Ex. : urgence, formation…"
+           [ngModel]="reason()" (ngModelChange)="reason.set($event)">
+  </div>
+  <div class="dialog__actions">
+    <button type="button" class="btn btn--light btn--sm" (click)="closeCancel()">Retour</button>
+    <button type="button" class="btn btn--sm danger" [disabled]="busy()" (click)="confirmCancel()">Annuler le RDV</button>
+  </div>
+</dialog>

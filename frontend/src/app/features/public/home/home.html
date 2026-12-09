@@ -1,0 +1,92 @@
+<div class="glow glow--blue" aria-hidden="true"></div>
+<div class="glow glow--amber" aria-hidden="true"></div>
+
+<div class="page home">
+  <section class="hero">
+    <div class="hero__text">
+      @if (auth.user()) {
+        <span class="eyebrow">Bonjour {{ prenom() }}</span>
+      } @else {
+        <span class="pill">Centres médicaux de Conakry</span>
+      }
+      <h1 class="display hero__title">Votre médecin,<br><span>au bon moment.</span></h1>
+      <p class="hero__lead">Choisissez un centre et une spécialité, voyez les vrais créneaux libres et réservez en moins d’une minute.</p>
+
+      <form class="search" (ngSubmit)="search()">
+        <label class="search__field">
+          <ms-icon name="pin" [size]="22" />
+          <span class="search__label">
+            <span>Centre</span>
+            <select name="centre" [ngModel]="centreId()" (ngModelChange)="onCentreChange($event)">
+              <option [ngValue]="null">Choisir…</option>
+              @for (c of centres.value(); track c.id) {
+                <option [ngValue]="c.id">{{ c.nom }}</option>
+              }
+            </select>
+          </span>
+        </label>
+        <label class="search__field">
+          <ms-icon name="cross" [size]="22" />
+          <span class="search__label">
+            <span>Spécialité</span>
+            <select name="specialite" [ngModel]="specialiteId()" (ngModelChange)="specialiteId.set($event)"
+                    [disabled]="!centreId()">
+              <option [ngValue]="null">{{ centreId() ? 'Choisir…' : '—' }}</option>
+              @for (s of specialitesDuCentre.value(); track s.id) {
+                <option [ngValue]="s.id">{{ s.nom }}</option>
+              }
+            </select>
+          </span>
+        </label>
+        <button type="submit" class="btn btn--blue search__btn">
+          Voir les créneaux <ms-icon name="arrow" [size]="18" />
+        </button>
+      </form>
+    </div>
+
+    <div class="hero__side">
+      @if (prochainRdv(); as rdv) {
+        <a routerLink="/mes-rendez-vous" class="next">
+          <span class="next__top">
+            <span class="next__label">Prochain rendez-vous · {{ day(rdv.debut) }}</span>
+            <span class="next__ok">Confirmé</span>
+          </span>
+          <span class="next__time">{{ time(rdv.debut) }}</span>
+          <span class="next__doc">
+            <span class="next__avatar">{{ rdv.medecin.nom.replace('Dr ', '').slice(0, 1) }}</span>
+            <span>
+              <strong>{{ rdv.medecin.nom }}</strong>
+              <span>{{ rdv.specialite.nom }} · {{ rdv.centre.nom }}</span>
+            </span>
+          </span>
+        </a>
+      } @else {
+        <ol class="how" aria-label="Comment ça marche">
+          <li><span>01</span><strong>Choisissez un centre</strong><p>Le plus proche de chez vous.</p></li>
+          <li><span>02</span><strong>Trouvez votre médecin</strong><p>Avec sa prochaine disponibilité.</p></li>
+          <li><span>03</span><strong>Réservez en un clic</strong><p>Seuls les créneaux libres sont proposés.</p></li>
+        </ol>
+      }
+    </div>
+  </section>
+
+  <section class="specialites" aria-labelledby="spec-title">
+    <div class="section-head">
+      <h2 id="spec-title" class="title">Par spécialité</h2>
+      <a routerLink="/reserver" class="section-link">Prendre rendez-vous</a>
+    </div>
+    <div class="tiles">
+      @for (s of specialites.value(); track s.id; let i = $index) {
+        <a routerLink="/reserver" class="tile" [class]="'tile ' + tileClasses[i % tileClasses.length]">
+          <ms-icon class="tile__art" [name]="icon(s.nom)" [size]="96" [stroke]="1.2" />
+          <span class="tile__count">{{ s.nbMedecins }} médecin{{ s.nbMedecins > 1 ? 's' : '' }}</span>
+          <strong class="tile__name">{{ s.nom }}</strong>
+        </a>
+      } @empty {
+        @if (specialites.isLoading()) {
+          @for (i of [1, 2, 3, 4]; track i) { <div class="skeleton tile-skeleton"></div> }
+        }
+      }
+    </div>
+  </section>
+</div>

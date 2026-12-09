@@ -1,0 +1,102 @@
+<div [class]="embedded() ? 'embedded' : 'page absences'">
+  @if (!embedded()) {
+    <header class="head">
+      <h1 class="display head__title">Mes absences</h1>
+      <p class="muted">Pendant une absence, aucun créneau n’est proposé aux patients.</p>
+    </header>
+  }
+
+  <div class="layout">
+    <div class="col">
+      <form class="card form" (ngSubmit)="submit()">
+        <h2>Déclarer une absence</h2>
+        @if (error()) {
+          <div class="alert alert--danger" role="alert"><ms-icon name="warning" />{{ error() }}</div>
+        }
+        <div class="dates">
+          <div class="field">
+            <label for="du">Du</label>
+            <input id="du" name="du" type="date" class="input" [min]="today" [ngModel]="dateDebut()" (ngModelChange)="onDebutChange($event)" required>
+          </div>
+          <div class="field">
+            <label for="au">Au (inclus)</label>
+            <input id="au" name="au" type="date" class="input" [min]="dateDebut()" [ngModel]="dateFin()" (ngModelChange)="dateFin.set($event)" required>
+          </div>
+        </div>
+        <fieldset class="motifs">
+          <legend>Motif</legend>
+          @for (m of motifs; track m.value) {
+            <label class="motif" [class.selected]="motif() === m.value">
+              <input type="radio" name="motif" [value]="m.value" [checked]="motif() === m.value" (change)="motif.set(m.value)">
+              {{ m.label }}
+            </label>
+          }
+        </fieldset>
+        <div class="field">
+          <label for="com">Commentaire <span class="muted">(optionnel)</span></label>
+          <input id="com" name="com" class="input" maxlength="500" placeholder="Ex. : formation à Dakar"
+                 [ngModel]="commentaire()" (ngModelChange)="commentaire.set($event)">
+        </div>
+        <button type="submit" class="btn btn--dark btn--block" [disabled]="saving()">
+          {{ saving() ? 'Enregistrement…' : 'Enregistrer l’absence' }}
+        </button>
+      </form>
+
+      @if (impact(); as imp) {
+        @if (imp.rendezVous.length) {
+          <section class="impact" role="status">
+            <div class="impact__head">
+              <ms-icon name="warning" [size]="22" />
+              <strong>{{ imp.rendezVous.length }} rendez-vous déjà pris pendant cette absence</strong>
+            </div>
+            <ul>
+              @for (r of imp.rendezVous; track r.id) {
+                <li><span>{{ rdvWhen(r) }}</span><strong>{{ r.patient.nom }}</strong></li>
+              }
+            </ul>
+            <button type="button" class="btn btn--dark btn--block" [disabled]="cancelling()" (click)="cancelImpacted(imp.absence)">
+              {{ cancelling() ? 'Annulation…' : 'Annuler ces rendez-vous et prévenir les patients' }}
+            </button>
+          </section>
+        } @else {
+          <div class="alert alert--info" role="status"><ms-icon name="check" />Aucun rendez-vous n’était prévu pendant cette absence.</div>
+        }
+      }
+    </div>
+
+    <section class="col" aria-labelledby="list-title">
+      <h2 id="list-title" class="list-title">En cours et à venir</h2>
+      @for (a of enCours(); track a.id) {
+        <article class="abs" [class.abs--current]="isCurrent(a)">
+          <div class="abs__main">
+            <span class="abs__motif">{{ label[a.motif] }}@if (isCurrent(a)) { · en cours }</span>
+            <strong>{{ period(a) }}</strong>
+            @if (a.commentaire) { <span class="muted">{{ a.commentaire }}</span> }
+            @if (a.nbRendezVousImpactes > 0) {
+              <button type="button" class="abs__warn" [disabled]="cancelling()" (click)="cancelImpacted(a)">
+                {{ a.nbRendezVousImpactes }} RDV encore prévu{{ a.nbRendezVousImpactes > 1 ? 's' : '' }} · Annuler
+              </button>
+            }
+          </div>
+          <button type="button" class="abs__del" (click)="remove(a)" [attr.aria-label]="'Supprimer l’absence ' + period(a)">
+            <ms-icon name="close" [size]="16" />
+          </button>
+        </article>
+      } @empty {
+        <ms-empty-state icon="check" title="Aucune absence prévue" text="Vous êtes disponible selon vos horaires." />
+      }
+
+      @if (passees().length) {
+        <h2 class="list-title list-title--past">Passées</h2>
+        @for (a of passees(); track a.id) {
+          <article class="abs abs--past">
+            <div class="abs__main">
+              <span class="abs__motif">{{ label[a.motif] }}</span>
+              <strong>{{ period(a) }}</strong>
+            </div>
+          </article>
+        }
+      }
+    </section>
+  </div>
+</div>

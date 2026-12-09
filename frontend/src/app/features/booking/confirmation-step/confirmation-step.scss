@@ -1,0 +1,166 @@
+.layout {
+  display: grid;
+  gap: 16px;
+
+  @media (min-width: 900px) {
+    grid-template-columns: 1fr 1fr;
+    align-items: start;
+  }
+}
+
+.ticket {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  padding: 22px;
+  border-radius: 30px;
+  background: var(--ms-blue);
+  color: #fff;
+  box-shadow: 0 24px 48px rgba(43, 78, 255, 0.28);
+}
+
+.ticket__doc {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+
+  strong {
+    display: block;
+    font-size: 17px;
+  }
+
+  span span {
+    font-size: 13px;
+    color: #dce3ff;
+  }
+}
+
+.ticket__avatar {
+  flex: none;
+  width: 50px;
+  height: 50px;
+  border-radius: 18px;
+  display: grid;
+  place-items: center;
+  background: var(--ms-amber);
+  color: var(--ms-ink);
+  font-family: var(--ms-font-display);
+  font-weight: 800;
+}
+
+.ticket__time {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 16px;
+  border-radius: 20px;
+  background: rgba(255, 255, 255, 0.12);
+
+  span {
+    font-size: 14px;
+    font-weight: 700;
+    color: #e6ebff;
+  }
+
+  strong {
+    font-family: var(--ms-font-display);
+    font-size: 40px;
+    font-weight: 800;
+    letter-spacing: -0.04em;
+    line-height: 1;
+  }
+}
+
+.ticket__info {
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  font-size: 14px;
+
+  div {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+  }
+
+  dt {
+    color: #dce3ff;
+  }
+
+  dd {
+    margin: 0;
+  }
+}
+
+.ticket__edit {
+  align-self: flex-start;
+  color: #fff;
+  font-size: 14px;
+  font-weight: 700;
+
+  &:hover {
+    color: #fff;
+  }
+}
+
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.pick {
+  margin-top: 10px;
+}
+
+.small {
+  font-size: 13px;
+}
+
+.signup {
+  text-align: center;
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.done {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;
+  padding: 48px 20px;
+  text-align: center;
+
+  p {
+    max-width: 440px;
+    font-size: 17px;
+    color: var(--ms-ink-soft);
+  }
+}
+
+.done__icon {
+  width: 76px;
+  height: 76px;
+  border-radius: 999px;
+  display: grid;
+  place-items: center;
+  background: var(--ms-success-soft);
+  color: var(--ms-success-ink);
+  animation: pop 0.4s ease-out;
+}
+
+.done__actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+  margin-top: 8px;
+}
+
+@keyframes pop {
+  from {
+    transform: scale(0.6);
+    opacity: 0;
+  }
+}

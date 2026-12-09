@@ -1,0 +1,154 @@
+/* Styles communs aux 5 étapes de réservation */
+.booking {
+  max-width: 880px;
+  gap: 18px;
+  padding-top: 16px;
+
+  @media (min-width: 900px) {
+    padding-top: 32px;
+  }
+}
+
+.booking__title {
+  font-size: clamp(36px, 7vw, 48px);
+}
+
+.summary {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.options {
+  display: grid;
+  gap: 10px;
+
+  @media (min-width: 700px) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.option {
+  position: relative;
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 16px;
+  border: none;
+  border-radius: 22px;
+  background: var(--ms-surface);
+  box-shadow: var(--ms-shadow-card);
+  color: var(--ms-ink);
+  text-align: left;
+  cursor: pointer;
+  transition: transform 0.12s ease, box-shadow 0.15s ease, background-color 0.15s ease;
+
+  &:hover {
+    box-shadow: inset 0 0 0 2px #c5cfff;
+  }
+
+  &.selected {
+    background: var(--ms-blue);
+    color: #fff;
+    box-shadow: 0 16px 32px rgba(43, 78, 255, 0.3);
+
+    .option__sub {
+      color: #dce3ff;
+    }
+
+    .option__badge {
+      background: var(--ms-amber);
+      color: var(--ms-ink);
+    }
+
+    .option__radio {
+      background: #fff;
+      box-shadow: none;
+
+      &::after {
+        content: '';
+        width: 10px;
+        height: 10px;
+        border-radius: 999px;
+        background: var(--ms-ink);
+      }
+    }
+  }
+}
+
+.option__badge {
+  flex: none;
+  width: 52px;
+  height: 52px;
+  border-radius: 16px;
+  display: grid;
+  place-items: center;
+  background: var(--ms-bg);
+  color: var(--ms-blue);
+  font-family: var(--ms-font-display);
+  font-size: 20px;
+  font-weight: 800;
+}
+
+.option__body {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+
+  strong {
+    font-size: 16px;
+    font-weight: 800;
+  }
+}
+
+.option__sub {
+  font-size: 13px;
+  color: var(--ms-ink-soft);
+}
+
+.option__radio {
+  flex: none;
+  width: 24px;
+  height: 24px;
+  border-radius: 999px;
+  display: grid;
+  place-items: center;
+  box-shadow: inset 0 0 0 2px #c9c8c1;
+}
+
+.search-box {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 52px;
+  padding: 0 16px;
+  border-radius: var(--ms-radius-md);
+  background: var(--ms-surface);
+  box-shadow: var(--ms-shadow-card);
+  color: var(--ms-ink-soft);
+
+  input {
+    flex: 1;
+    min-width: 0;
+    border: none;
+    outline: none;
+    background: transparent;
+    font-size: 16px;
+    color: var(--ms-ink);
+  }
+}
+
+.list-skeleton {
+  height: 84px;
+}
+
+.footnote {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  color: var(--ms-ink-soft);
+}

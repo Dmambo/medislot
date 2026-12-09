@@ -1,0 +1,43 @@
+<div class="page agenda">
+  <header class="head">
+    <h1 class="display head__title">Agenda</h1>
+    <div class="week">
+      <button type="button" class="nav" (click)="move(-1)" aria-label="Semaine précédente"><ms-icon name="back" /></button>
+      <div class="week__label">
+        <strong>{{ weekLabel() }}</strong>
+        <span>{{ total() }} rendez-vous</span>
+      </div>
+      <button type="button" class="nav" (click)="move(1)" aria-label="Semaine suivante"><ms-icon name="next" /></button>
+      @if (!isThisWeek()) {
+        <button type="button" class="btn btn--sm btn--light" (click)="today()">Cette semaine</button>
+      }
+    </div>
+  </header>
+
+  <div class="filters" role="group" aria-label="Filtrer par statut">
+    @for (f of filtres; track f.value) {
+      <button type="button" [class.active]="filtre() === f.value" [attr.aria-pressed]="filtre() === f.value"
+              (click)="filtre.set(f.value)">{{ f.label }}</button>
+    }
+  </div>
+
+  @if (rdvs.isLoading()) {
+    @for (i of [1, 2, 3]; track i) { <div class="skeleton row-skeleton"></div> }
+  } @else if (rdvs.error()) {
+    <div class="alert alert--danger" role="alert"><ms-icon name="warning" />Impossible de charger l’agenda.</div>
+  } @else {
+    @for (g of groups(); track g.day) {
+      <section class="group" [attr.aria-label]="g.label">
+        <h2 class="group__title">{{ g.label }} <span>{{ g.count }}</span></h2>
+        <div class="group__list">
+          @for (r of g.items; track r.id) {
+            <ms-rdv-item [rdv]="r" (changed)="onChanged($event)" />
+          }
+        </div>
+      </section>
+    } @empty {
+      <ms-empty-state icon="calendar" title="Aucun rendez-vous cette semaine"
+                      [text]="filtre() === 'TOUS' ? 'Les réservations des patients apparaîtront ici.' : 'Aucun rendez-vous avec ce statut.'" />
+    }
+  }
+</div>

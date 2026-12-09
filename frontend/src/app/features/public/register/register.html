@@ -1,0 +1,51 @@
+<div class="page page--narrow auth">
+  <div class="auth__head">
+    <h1 class="display">Créer un compte</h1>
+    <p class="muted">Pour réserver et suivre vos rendez-vous.</p>
+  </div>
+
+  <form class="card auth__form" [formGroup]="form" (ngSubmit)="submit()" novalidate>
+    @if (error()) {
+      <div class="alert alert--danger" role="alert"><ms-icon name="warning" />{{ error() }}</div>
+    }
+
+    <div class="field">
+      <label for="nom">Nom complet</label>
+      <input id="nom" class="input" formControlName="nom" autocomplete="name" [class.is-invalid]="invalid('nom')">
+      @if (invalid('nom')) { <span class="error">Indiquez votre nom (2 caractères minimum).</span> }
+    </div>
+
+    <div class="field">
+      <label for="email">Adresse e-mail</label>
+      <input id="email" type="email" class="input" formControlName="email" autocomplete="email" [class.is-invalid]="invalid('email')">
+      @if (invalid('email')) { <span class="error">Saisissez une adresse e-mail valide.</span> }
+    </div>
+
+    <div class="field">
+      <label for="tel">Téléphone <span class="muted">(optionnel)</span></label>
+      <input id="tel" type="tel" class="input" formControlName="telephone" autocomplete="tel" placeholder="+224 6XX XX XX XX">
+    </div>
+
+    <div class="grid-2">
+      <div class="field">
+        <label for="pwd">Mot de passe</label>
+        <input id="pwd" type="password" class="input" formControlName="motDePasse" autocomplete="new-password" [class.is-invalid]="invalid('motDePasse')">
+        <span class="hint">8 caractères minimum.</span>
+      </div>
+      <div class="field">
+        <label for="pwd2">Confirmer</label>
+        <input id="pwd2" type="password" class="input" formControlName="confirmation" autocomplete="new-password"
+               [class.is-invalid]="form.controls.confirmation.touched && (form.hasError('mismatch') || form.controls.confirmation.invalid)">
+        @if (form.controls.confirmation.touched && form.hasError('mismatch')) {
+          <span class="error">Les mots de passe ne correspondent pas.</span>
+        }
+      </div>
+    </div>
+
+    <button type="submit" class="btn btn--dark btn--block" [disabled]="loading()">
+      {{ loading() ? 'Création…' : 'Créer mon compte' }}
+    </button>
+
+    <p class="auth__switch">Déjà inscrit ? <a [routerLink]="['/connexion']" [queryParams]="{ retour: retour() }">Se connecter</a></p>
+  </form>
+</div>

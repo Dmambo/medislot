@@ -1,0 +1,78 @@
+@if (confirmed()) {
+  <div class="page booking">
+    <section class="done" role="status">
+      <span class="done__icon"><ms-icon name="check" [size]="34" [stroke]="2.6" /></span>
+      <h1 class="display booking__title">Rendez-vous<br>confirmé</h1>
+      <p>{{ confirmedText() }}</p>
+      <div class="done__actions">
+        <a class="btn btn--dark" routerLink="/mes-rendez-vous">Voir mes rendez-vous</a>
+        <a class="btn btn--light" routerLink="/">Retour à l’accueil</a>
+      </div>
+    </section>
+  </div>
+} @else {
+  <div class="page booking">
+    <ms-step-header [step]="5" back="/reserver/creneau" />
+    <h1 class="display booking__title">On<br>confirme ?</h1>
+
+    <div class="layout">
+      <section class="ticket" aria-label="Récapitulatif">
+        <div class="ticket__doc">
+          <ms-avatar class="ticket__avatar" [medecinId]="booking.medecin()!.id" [nom]="booking.medecin()!.nom" [photoVersion]="booking.medecin()?.photoVersion" />
+          <span>
+            <strong>{{ booking.medecin()?.nom }}</strong>
+            <span>{{ booking.specialite()?.nom }}</span>
+          </span>
+        </div>
+        <div class="ticket__time">
+          <span>{{ when()?.day }}</span>
+          <strong>{{ when()?.hours }}</strong>
+        </div>
+        <dl class="ticket__info">
+          <div><dt><ms-icon name="building" [size]="18" /></dt><dd>{{ booking.centre()?.nom }}</dd></div>
+          <div><dt><ms-icon name="pin" [size]="18" /></dt><dd>{{ booking.centre()?.adresse }}</dd></div>
+          <div><dt><ms-icon name="phone" [size]="18" /></dt><dd>{{ booking.centre()?.contact }}</dd></div>
+        </dl>
+        <a routerLink="/reserver/creneau" class="ticket__edit">Changer de créneau</a>
+      </section>
+
+      <section class="card form">
+        @if (error()) {
+          <div class="alert alert--danger" role="alert">
+            <ms-icon name="warning" />
+            <span>
+              {{ error() }}
+              @if (mustPickAnother()) {
+                <button type="button" class="btn btn--sm btn--light pick" (click)="pickAnother()">Choisir un autre créneau</button>
+              }
+            </span>
+          </div>
+        }
+
+        <div class="field">
+          <label for="motif">Motif de la consultation <span class="muted">(optionnel)</span></label>
+          <textarea id="motif" class="input" maxlength="500" placeholder="Ex. : douleurs, contrôle, renouvellement d’ordonnance…"
+                    [ngModel]="booking.motif()" (ngModelChange)="booking.setMotif($event)"></textarea>
+          <span class="hint">Le médecin le verra avant votre venue.</span>
+        </div>
+
+        @if (!auth.isLoggedIn()) {
+          <div class="alert alert--info"><ms-icon name="info" />Connectez-vous pour confirmer. Votre choix est conservé.</div>
+          <div class="sticky-cta">
+            <a class="btn btn--dark btn--block" [routerLink]="['/connexion']" [queryParams]="{ retour: '/reserver/confirmation' }">Se connecter pour confirmer</a>
+          </div>
+          <a class="signup" [routerLink]="['/inscription']" [queryParams]="{ retour: '/reserver/confirmation' }">Pas de compte ? Créer un compte patient</a>
+        } @else if (auth.role() !== 'PATIENT') {
+          <div class="alert alert--warning"><ms-icon name="info" />Seuls les patients peuvent réserver. Connectez-vous avec un compte patient.</div>
+        } @else {
+          <p class="muted small">Annulation possible depuis « Mes RDV » tant que le rendez-vous n’a pas commencé.</p>
+          <div class="sticky-cta">
+            <button type="button" class="btn btn--dark btn--block" [disabled]="loading()" (click)="confirm()">
+              {{ loading() ? 'Réservation…' : 'Confirmer le rendez-vous' }}
+            </button>
+          </div>
+        }
+      </section>
+    </div>
+  </div>
+}

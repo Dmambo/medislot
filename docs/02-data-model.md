@@ -80,3 +80,18 @@ A doctor can have several ranges on the same day (e.g. 08:00–12:00 and 14:00�
 
 ## History
 - 2026-12-09 – Model agreed; doctor link on users, appointment statuses and cancel fields added for the doctor space.
+
+## Implementation notes (database/schema.sql)
+- PostgreSQL enums: `role_utilisateur`, `motif_absence`, `statut_rdv`, `acteur_annulation`.
+- Times: `horaires_medecin` uses `TIME`, `absences` uses `DATE` (inclusive), `rendez_vous` uses `TIMESTAMPTZ`.
+  Business timezone: Africa/Conakry (UTC+0), setting `APP_TIMEZONE`.
+- Extra rules enforced by the database:
+  - partial unique index `(medecin_id, debut) WHERE statut <> 'ANNULE'` → no double booking;
+  - partial unique index `(patient_id, debut) WHERE statut <> 'ANNULE'` → a patient can't be in two places;
+  - `annule_le` column added (when it was cancelled); cancel fields required if and only if status = ANNULE;
+  - `users.medecin_id` required if and only if role = MEDECIN, and unique;
+  - e-mail unique, case-insensitive;
+  - centres/specialties with doctors cannot be deleted (ON DELETE RESTRICT);
+  - `created_at` / `updated_at` on every table (trigger).
+- All of the above were tested on PostgreSQL 16 on 2026-12-09.
+- 2026-12-09 – Implemented in database/schema.sql (step 1).

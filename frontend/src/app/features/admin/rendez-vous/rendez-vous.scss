@@ -1,0 +1,220 @@
+.filters {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+
+  > :first-child {
+    grid-column: 1 / -1;
+  }
+
+  .input {
+    min-height: 46px;
+  }
+
+  @media (min-width: 900px) {
+    grid-template-columns: 1.4fr 1fr 1fr 1fr 0.9fr 0.9fr;
+
+    > :first-child {
+      grid-column: auto;
+    }
+  }
+}
+
+.date {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+
+  span {
+    font-size: 11px;
+    font-weight: 800;
+    color: var(--ms-ink-soft);
+  }
+}
+
+.table {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  transition: opacity 0.2s;
+
+  &.loading {
+    opacity: 0.55;
+  }
+}
+
+/* Mobile : cartes */
+.row {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 6px 12px;
+  padding: 14px 16px;
+  border-radius: 20px;
+  background: var(--ms-surface);
+  box-shadow: var(--ms-shadow-card);
+  font-size: 14px;
+
+  strong {
+    display: block;
+    font-size: 14px;
+    font-weight: 800;
+  }
+
+  span span {
+    font-size: 12px;
+    color: var(--ms-ink-soft);
+  }
+}
+
+.row--head {
+  display: none;
+}
+
+.c-date {
+  grid-column: 1;
+  display: flex;
+  gap: 8px;
+  align-items: baseline;
+  font-size: 13px;
+  color: var(--ms-ink-soft);
+
+  strong {
+    font-family: var(--ms-font-display);
+    font-size: 17px;
+    color: var(--ms-ink);
+  }
+}
+
+.c-statut {
+  grid-column: 2;
+  grid-row: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 4px;
+}
+
+.c-centre {
+  font-size: 13px;
+  color: var(--ms-ink-soft);
+}
+
+.c-patient,
+.c-doc,
+.c-centre {
+  grid-column: 1 / -1;
+}
+
+.c-actions {
+  grid-column: 1 / -1;
+
+  &:empty {
+    display: none;
+  }
+}
+
+.c-note {
+  grid-column: 1 / -1;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--ms-danger-ink);
+}
+
+.c-statut .note {
+  display: none;
+}
+
+.note {
+  max-width: 220px;
+  font-size: 11px !important;
+  text-align: right;
+  color: var(--ms-danger-ink) !important;
+}
+
+/* Ordinateur : tableau */
+@media (min-width: 1000px) {
+  .table {
+    gap: 0;
+    border-radius: 22px;
+    background: var(--ms-surface);
+    box-shadow: var(--ms-shadow-card);
+    overflow: hidden;
+  }
+
+  .row {
+    grid-template-columns: 150px 1.2fr 1.2fr 1fr 150px 100px;
+    align-items: center;
+    padding: 12px 18px;
+    border-radius: 0;
+    box-shadow: none;
+    background: transparent;
+
+    & + .row {
+      border-top: 1px solid #efeee9;
+    }
+  }
+
+  .row--head {
+    display: grid;
+    padding: 10px 18px;
+    background: var(--ms-bg);
+    font-size: 12px;
+    font-weight: 800;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--ms-ink-soft);
+  }
+
+  .c-date {
+    flex-direction: column;
+    gap: 0;
+  }
+
+  .c-date,
+  .c-patient,
+  .c-doc,
+  .c-centre,
+  .c-statut,
+  .c-actions {
+    grid-column: auto;
+    grid-row: auto;
+  }
+
+  .c-statut {
+    align-items: flex-start;
+  }
+
+  .note {
+    text-align: left;
+  }
+
+  .c-statut .note {
+    display: block;
+  }
+
+  .c-note {
+    display: none;
+  }
+
+  .c-actions {
+    display: flex;
+    justify-content: flex-end;
+
+    &:empty {
+      display: block;
+    }
+  }
+}
+
+.pager {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.row-skeleton {
+  height: 80px;
+}

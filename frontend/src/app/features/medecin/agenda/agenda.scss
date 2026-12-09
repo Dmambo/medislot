@@ -1,0 +1,110 @@
+.agenda {
+  max-width: 880px;
+}
+
+.head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 14px;
+}
+
+.head__title {
+  font-size: clamp(32px, 6vw, 48px);
+}
+
+.week {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.week__label {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-width: 150px;
+
+  strong {
+    font-size: 15px;
+  }
+
+  span {
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--ms-ink-soft);
+  }
+}
+
+.nav {
+  width: 44px;
+  height: 44px;
+  border: none;
+  border-radius: 999px;
+  display: grid;
+  place-items: center;
+  background: var(--ms-surface);
+  box-shadow: var(--ms-shadow-card);
+  cursor: pointer;
+}
+
+.filters {
+  display: flex;
+  gap: 6px;
+  overflow-x: auto;
+  scrollbar-width: none;
+
+  button {
+    flex: none;
+    min-height: 40px;
+    padding: 0 14px;
+    border: none;
+    border-radius: 999px;
+    background: var(--ms-surface);
+    box-shadow: var(--ms-shadow-card);
+    color: var(--ms-ink);
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+
+    &.active {
+      background: var(--ms-ink);
+      color: #fff;
+      box-shadow: none;
+    }
+  }
+}
+
+.group {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.group__title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 16px;
+  font-weight: 800;
+
+  span {
+    padding: 2px 9px;
+    border-radius: 999px;
+    background: var(--ms-blue-soft);
+    color: #1a36d1;
+    font-size: 12px;
+  }
+}
+
+.group__list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.row-skeleton {
+  height: 92px;
+}

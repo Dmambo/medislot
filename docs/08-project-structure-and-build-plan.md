@@ -7,17 +7,17 @@ medi-slot/
 ├── .gitignore  .editorconfig
 ├── docs/                   decision files (this folder)
 ├── database/
-│   ├── schema.sql          table creation (exported from Prisma migration)
+│   ├── schema.sql          table creation (hand-written, source of truth)
 │   └── seed.sql            sample data + test users
-├── backend/                Node.js + Express + TypeScript + Prisma
+├── backend/                Node.js + Express + TypeScript + pg
 │   ├── package.json  tsconfig.json  .env.example
-│   ├── prisma/schema.prisma
+│   ├── scripts/run-sql.mjs   runs database/*.sql (npm run db:setup)
 │   ├── src/
 │   │   ├── config/         env variables, constants (slot length = 30 min)
-│   │   ├── lib/            Prisma client
+│   │   ├── lib/            PostgreSQL pool (pg)
 │   │   ├── middlewares/    auth (JWT), roles, validation, error handler
 │   │   ├── utils/          dates, errors
-│   │   └── modules/        one folder per feature: routes / controller / service / schemas
+│   │   └── modules/        one folder per feature: *.routes.ts (HTTP + validation) and *.service.ts (rules + SQL)
 │   │       ├── auth  centres  specialites  medecins  horaires  absences
 │   │       ├── rendez-vous  creneaux (free-slot calculation)
 │   │       └── medecin-space (/medecin/me/*)  admin (/admin/*)
@@ -57,3 +57,4 @@ Empty folders hold a `.gitkeep` until real files are added. Dependencies are not
 ## History
 - 2026-12-09 – Structure and order agreed.
 - 2026-12-09 – Folder structure created in D:\medi-slot; Angular app generated with the CLI.
+- 2026-12-09 – Step 2 done: modules use 2 files (routes + service); validation with zod; tests run on a separate database (`backend/.env.test`, name must contain "test").

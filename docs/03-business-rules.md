@@ -38,3 +38,20 @@
 
 ## History
 - 2026-12-09 – Rules agreed, including doctor actions.
+
+## Implementation (step 2)
+- Free slots are computed in ONE SQL query (`backend/src/modules/creneaux/creneaux.service.ts`), in the centres' timezone.
+- Booking runs in a transaction: absence check → slot must be in the free list → insert.
+  If two people book the same slot at the same time, the database's unique index rejects the second (tested).
+- A booking must start exactly on a free slot (e.g. 09:10 is refused), at most 90 days ahead.
+- 2026-12-09 – Rules 1–4, booking and patient cancelling implemented and tested.
+
+## Doctor rules (step 5)
+- TERMINE / ABSENT_PATIENT only from the appointment's start time; only once (then 409 ALREADY_CLOSED).
+- A doctor cancels only before the appointment, with a reason of at least 3 characters (the patient sees it).
+- Working hours: end after start, no overlapping ranges on the same day. Changing hours never touches existing bookings.
+- Absences: cannot overlap another absence, cannot be fully in the past; slots disappear immediately.
+  Existing bookings are NOT cancelled automatically: the doctor sees the list and cancels them in one click
+  (reason saved as "Absence du médecin (maladie|congés|absence)").
+- Deleting a current/future absence makes the slots bookable again; past absences stay as history.
+- 2026-12-09 – Implemented and tested.

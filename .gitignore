@@ -5,3 +5,10 @@ dist/
 coverage/
 .DS_Store
 Thumbs.db
+.neon
+.env.local
+
+# Secrets (Neon, Vercel)
+.env.local
+.env.*.local
+.vercel
