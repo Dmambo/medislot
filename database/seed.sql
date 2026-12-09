@@ -1,0 +1,1 @@
+-- MediSlot – sample data (generated at build step 1)

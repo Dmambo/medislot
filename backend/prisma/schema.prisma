@@ -1,0 +1,11 @@
+// MediSlot – database schema (models are defined in docs/02-data-model.md)
+// Filled in at build step 1.
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}

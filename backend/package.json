@@ -1,0 +1,16 @@
+{
+  "name": "medislot-backend",
+  "version": "0.1.0",
+  "private": true,
+  "description": "MediSlot API – Node.js + Express + TypeScript + Prisma",
+  "main": "dist/server.js",
+  "scripts": {
+    "dev": "tsx watch src/server.ts",
+    "build": "tsc",
+    "start": "node dist/server.js",
+    "test": "jest",
+    "prisma:migrate": "prisma migrate dev",
+    "prisma:generate": "prisma generate",
+    "db:seed": "prisma db execute --file ../database/seed.sql"
+  }
+}

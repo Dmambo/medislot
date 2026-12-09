@@ -1,0 +1,29 @@
+// MediSlot design tokens – see docs/06-design-system.md
+:root {
+  --ms-ink: #0E1222;
+  --ms-ink-soft: #4A5068;
+  --ms-bg: #F5F4EF;
+  --ms-surface: #FFFFFF;
+  --ms-line: #E2E0D8;
+  --ms-blue: #2B4EFF;
+  --ms-blue-dark: #1A36D1;
+  --ms-blue-soft: #E6EBFF;
+  --ms-amber: #FFB020;
+  --ms-amber-soft: #FFF1D6;
+  --ms-amber-ink: #4D3300;
+  --ms-success-soft: #DDF7E8;
+  --ms-success-ink: #14683E;
+  --ms-danger: #FF5A36;
+  --ms-danger-soft: #FFE1DA;
+  --ms-danger-ink: #A12A12;
+  --ms-neutral-soft: #ECEBE6;
+
+  --ms-font-display: 'Bricolage Grotesque', system-ui, sans-serif;
+  --ms-font-body: 'Manrope', system-ui, sans-serif;
+
+  --ms-radius-sm: 12px;
+  --ms-radius-md: 18px;
+  --ms-radius-lg: 26px;
+  --ms-shadow-card: 0 0 0 1px rgba(14, 18, 34, 0.07);
+  --ms-shadow-pop: 0 24px 48px rgba(14, 18, 34, 0.18);
+}
