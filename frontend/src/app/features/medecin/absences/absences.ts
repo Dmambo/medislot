@@ -1,5 +1,5 @@
 import { httpResource } from '@angular/common/http';
-import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject, input, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { firstValueFrom } from 'rxjs';
 import { environment } from '../../../../environments/environment';
@@ -25,9 +25,11 @@ export class MedecinAbsences {
   private readonly toast = inject(ToastService);
   protected readonly today = localDate();
 
-  protected readonly absences = httpResource<AbsenceDetail[]>(() => `${environment.apiUrl}/medecin/me/absences`, {
-    defaultValue: [],
-  });
+  /** Adresse de l'API : l'espace médecin par défaut, ou /admin/medecins/:id pour l'admin. */
+  readonly base = input(`${environment.apiUrl}/medecin/me`);
+  readonly embedded = input(false);
+
+  protected readonly absences = httpResource<AbsenceDetail[]>(() => `${this.base()}/absences`, { defaultValue: [] });
   protected readonly enCours = computed(() => this.absences.value().filter((a) => a.dateFin >= this.today));
   protected readonly passees = computed(() => this.absences.value().filter((a) => a.dateFin < this.today));
 
@@ -67,12 +69,12 @@ export class MedecinAbsences {
           dateFin: this.dateFin(),
           motif: this.motif(),
           ...(this.commentaire().trim() ? { commentaire: this.commentaire().trim() } : {}),
-        }),
+        }, this.base()),
       );
       this.impact.set({ absence: res.absence, rendezVous: res.rendezVousImpactes });
       this.absences.reload();
       this.commentaire.set('');
-      this.toast.success('Absence enregistrée : vos créneaux sont bloqués.');
+      this.toast.success(this.embedded() ? 'Absence enregistrée : les créneaux sont bloqués.' : 'Absence enregistrée : vos créneaux sont bloqués.');
     } catch (err) {
       this.error.set(apiErrorMessage(err));
     } finally {
@@ -83,7 +85,7 @@ export class MedecinAbsences {
   protected async cancelImpacted(absence: AbsenceDetail): Promise<void> {
     this.cancelling.set(true);
     try {
-      const { nbAnnules } = await firstValueFrom(this.service.annulerRdvDeLAbsence(absence.id));
+      const { nbAnnules } = await firstValueFrom(this.service.annulerRdvDeLAbsence(absence.id, this.base()));
       this.toast.success(`${nbAnnules} rendez-vous annulé${nbAnnules > 1 ? 's' : ''}. Les patients le verront.`);
       if (this.impact()?.absence.id === absence.id) this.impact.set(null);
       this.absences.reload();
@@ -96,7 +98,7 @@ export class MedecinAbsences {
 
   protected async remove(a: AbsenceDetail): Promise<void> {
     try {
-      await firstValueFrom(this.service.supprimerAbsence(a.id));
+      await firstValueFrom(this.service.supprimerAbsence(a.id, this.base()));
       if (this.impact()?.absence.id === a.id) this.impact.set(null);
       this.absences.update((list) => list.filter((x) => x.id !== a.id));
       this.toast.success('Absence supprimée : vos créneaux sont de nouveau proposés.');

@@ -1,8 +1,10 @@
-<div class="page absences">
-  <header class="head">
-    <h1 class="display head__title">Mes absences</h1>
-    <p class="muted">Pendant une absence, aucun créneau n’est proposé aux patients.</p>
-  </header>
+<div [class]="embedded() ? 'embedded' : 'page absences'">
+  @if (!embedded()) {
+    <header class="head">
+      <h1 class="display head__title">Mes absences</h1>
+      <p class="muted">Pendant une absence, aucun créneau n’est proposé aux patients.</p>
+    </header>
+  }
 
   <div class="layout">
     <div class="col">

@@ -1,6 +1,6 @@
-<div class="page horaires">
+<div [class]="embedded() ? 'embedded' : 'page horaires'">
   <header class="head">
-    <h1 class="display head__title">Mes horaires</h1>
+    @if (!embedded()) { <h1 class="display head__title">Mes horaires</h1> }
     <p class="muted">{{ heuresParSemaine() }} h de consultation par semaine · créneaux de 30 min générés automatiquement.</p>
   </header>
 

@@ -17,13 +17,18 @@ export const routes: Routes = [
     ],
   },
 
-  // ---------- Espace admin (étape 6) ----------
+  // ---------- Espace admin ----------
   {
     path: 'admin',
     component: ProLayout,
     canActivate: [roleGuard('ADMIN')],
     children: [
-      { path: '', title: 'Administration – MediSlot', data: { title: 'Administration' }, loadComponent: () => import('./features/public/placeholder/placeholder').then((m) => m.Placeholder) },
+      { path: '', title: 'Vue d’ensemble – MediSlot', loadComponent: () => import('./features/admin/dashboard/dashboard').then((m) => m.AdminDashboard) },
+      { path: 'centres', title: 'Centres – MediSlot', loadComponent: () => import('./features/admin/centres/centres').then((m) => m.AdminCentres) },
+      { path: 'specialites', title: 'Spécialités – MediSlot', loadComponent: () => import('./features/admin/specialites/specialites').then((m) => m.AdminSpecialites) },
+      { path: 'medecins', title: 'Médecins – MediSlot', loadComponent: () => import('./features/admin/medecins/medecins').then((m) => m.AdminMedecins) },
+      { path: 'medecins/:id', title: 'Fiche médecin – MediSlot', loadComponent: () => import('./features/admin/medecin-detail/medecin-detail').then((m) => m.AdminMedecinDetail) },
+      { path: 'rendez-vous', title: 'Rendez-vous – MediSlot', loadComponent: () => import('./features/admin/rendez-vous/rendez-vous').then((m) => m.AdminRendezVous) },
     ],
   },
 

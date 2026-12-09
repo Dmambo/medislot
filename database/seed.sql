@@ -9,6 +9,7 @@
 --  Fuseau horaire : Africa/Conakry (UTC+0).
 --
 --  Mot de passe de TOUS les comptes de test : MediSlot2026!
+--  (Les jours ouvrés, quelques rendez-vous sont aussi créés pour aujourd'hui.)
 -- =====================================================================
 
 BEGIN;
@@ -133,6 +134,26 @@ FROM (VALUES
   (6, 13, date_trunc('week', CURRENT_DATE)::date - 3,  TIME '11:00', 'Maux de tête',                             'TERMINE', NULL, NULL),
   (3, 12, date_trunc('week', CURRENT_DATE)::date - 6,  TIME '10:00', 'Certificat médical',                       'ANNULE', 'PATIENT', 'Empêchement')
 ) AS r(medecin_id, patient_id, jour, heure, motif, statut, annule_par, motif_annulation);
+
+-- ---------------------------------------------------------------------
+-- Rendez-vous d'AUJOURD'HUI (matin, jours ouvrés seulement) pour animer
+-- les tableaux de bord : déjà passés → TERMINE, sinon → CONFIRME.
+-- ---------------------------------------------------------------------
+INSERT INTO rendez_vous (medecin_id, patient_id, debut, fin, motif, statut)
+SELECT medecin_id, patient_id,
+       (CURRENT_DATE + heure) AT TIME ZONE 'Africa/Conakry',
+       (CURRENT_DATE + heure + INTERVAL '30 minutes') AT TIME ZONE 'Africa/Conakry',
+       motif,
+       CASE WHEN (CURRENT_DATE + heure) AT TIME ZONE 'Africa/Conakry' < now()
+            THEN 'TERMINE'::statut_rdv ELSE 'CONFIRME'::statut_rdv END
+FROM (VALUES
+  (1,  13, TIME '08:30', 'Contrôle de tension'),
+  (6,  12, TIME '09:00', 'Toux persistante'),
+  (3,  13, TIME '10:00', 'Certificat médical'),
+  (8,  12, TIME '10:30', 'Consultation enfant'),
+  (10, 13, TIME '11:30', 'Suivi')
+) AS r(medecin_id, patient_id, heure, motif)
+WHERE EXTRACT(ISODOW FROM CURRENT_DATE) BETWEEN 1 AND 5;
 
 -- ---------------------------------------------------------------------
 -- Les compteurs SERIAL reprennent après les id insérés à la main

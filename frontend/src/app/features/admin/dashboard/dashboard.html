@@ -1,0 +1,90 @@
+<div class="page admin">
+  <header class="admin-head">
+    <div>
+      <span class="eyebrow">{{ today() }}</span>
+      <h1 class="display">Vue d’ensemble</h1>
+    </div>
+  </header>
+
+  @if (data.isLoading() && !data.hasValue()) {
+    <div class="skeleton hero-skeleton"></div>
+  } @else if (data.error()) {
+    <div class="alert alert--danger" role="alert"><ms-icon name="warning" />Impossible de charger la vue d’ensemble.</div>
+  } @else if (data.value(); as d) {
+    <div class="top">
+      <section class="hero" aria-label="Rendez-vous du jour">
+        <div class="hero__head">
+          <span>
+            <span class="hero__label">Rendez-vous aujourd’hui</span>
+            <strong class="hero__total">{{ d.totalAujourdhui }}</strong>
+          </span>
+          <span class="hero__pill">{{ d.totaux.aVenir }} à venir au total</span>
+        </div>
+        <div class="bars">
+          @for (c of d.parCentre; track c.id; let first = $first) {
+            <div class="bar">
+              <span class="bar__label"><span>{{ c.nom }}</span><strong>{{ c.nbRendezVous }}</strong></span>
+              <span class="bar__track" aria-hidden="true">
+                <span class="bar__fill" [class.bar__fill--amber]="first" [style.width.%]="(c.nbRendezVous / max()) * 100"></span>
+              </span>
+            </div>
+          }
+        </div>
+      </section>
+
+      <div class="totals">
+        <a routerLink="/admin/centres" class="total"><strong>{{ d.totaux.centres }}</strong>Centres</a>
+        <a routerLink="/admin/medecins" class="total"><strong>{{ d.totaux.medecins }}</strong>Médecins</a>
+        <a routerLink="/admin/specialites" class="total"><strong>{{ d.totaux.specialites }}</strong>Spécialités</a>
+        <div class="total"><strong>{{ d.totaux.patients }}</strong>Patients</div>
+      </div>
+    </div>
+
+    <div class="cols">
+      <section class="absents" aria-labelledby="abs-title">
+        <h2 id="abs-title"><ms-icon name="warning" [size]="20" />
+          @if (d.absents.length) { {{ d.absents.length }} médecin{{ d.absents.length > 1 ? 's' : '' }} absent{{ d.absents.length > 1 ? 's' : '' }} aujourd’hui }
+          @else { Aucun médecin absent aujourd’hui }
+        </h2>
+        @for (a of d.absents; track a.absenceId) {
+          <div class="absent">
+            <a [routerLink]="['/admin/medecins', a.medecinId]" class="absent__who">
+              <span class="absent__avatar">{{ initials(a.nom) }}</span>
+              <span><strong>{{ a.nom }}</strong><span>{{ a.specialite }} · {{ label[a.motif] }} jusqu’au {{ until(a.dateFin) }}</span></span>
+            </a>
+            @if (a.nbRendezVousImpactes > 0) {
+              <button type="button" class="btn btn--sm btn--dark" [disabled]="cancelling() === a.absenceId" (click)="cancelFor(a)">
+                Annuler {{ a.nbRendezVousImpactes }} RDV
+              </button>
+            }
+          </div>
+        }
+      </section>
+
+      <section class="side">
+        <h2 class="side__title">Ajouter</h2>
+        <div class="quick">
+          <a routerLink="/admin/medecins" [queryParams]="{ nouveau: 1 }" class="quick__item quick__item--blue"><ms-icon name="plus" />Médecin</a>
+          <a routerLink="/admin/centres" [queryParams]="{ nouveau: 1 }" class="quick__item"><ms-icon name="plus" />Centre</a>
+          <a routerLink="/admin/specialites" class="quick__item"><ms-icon name="plus" />Spécialité</a>
+        </div>
+
+        <div class="side__head">
+          <h2 class="side__title">Dernières annulations</h2>
+          <a routerLink="/admin/rendez-vous" [queryParams]="{ statut: 'ANNULE' }" class="link">Tout voir</a>
+        </div>
+        <div class="cancels">
+          @for (r of d.annulations; track r.id) {
+            <div class="cancel">
+              <span class="cancel__time">{{ when(r.debut) }}</span>
+              <span class="cancel__who"><strong>{{ r.patient.nom }}</strong><span>{{ r.medecin.nom }} · {{ short(r.centre.nom) }}</span></span>
+              <span class="cancel__by">{{ by(r) }}</span>
+            </div>
+          } @empty {
+            <p class="muted">Aucune annulation.</p>
+          }
+        </div>
+      </section>
+    </div>
+  }
+</div>

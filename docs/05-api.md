@@ -79,3 +79,21 @@ New error codes: `NOT_STARTED`, `ALREADY_CLOSED`, `HORAIRE_OVERLAP`, `INVALID_RA
 `ABSENCE_OVERLAP`, `ABSENCE_IN_PAST`, `ABSENCE_PAST`.
 
 - 2026-12-09 – Implemented with 19 tests (62 in total).
+
+## Implemented in step 6 (admin) – role ADMIN
+| Method | Route | Notes |
+|--------|-------|-------|
+| GET | `/api/admin/dashboard` | today's total + per centre, doctors absent today (with bookings still to cancel), last 5 cancellations, totals |
+| POST / PUT / DELETE | `/api/admin/centres(/:id)` | `{ nom, adresse, contact }`; delete refused while doctors are assigned (409 IN_USE) |
+| POST / PUT / DELETE | `/api/admin/specialites(/:id)` | `{ nom }` unique; delete refused while doctors use it |
+| GET | `/api/admin/medecins?centreId=&specialiteId=&q=` | with login account, upcoming bookings count, current absence |
+| GET / PUT / DELETE | `/api/admin/medecins/:id` | delete refused if the doctor has any appointment history |
+| POST | `/api/admin/medecins` | creates doctor + MEDECIN login account in one transaction; `horairesParDefaut` (Mon–Fri 08–12 / 14–17) |
+| GET / POST / PUT / DELETE | `/api/admin/medecins/:id/horaires(/:hid)` | same rules as the doctor space |
+| GET / POST / DELETE | `/api/admin/medecins/:id/absences(/:aid)` + `POST …/:aid/annuler-rendez-vous` | same rules, cancellations marked ADMIN |
+| GET | `/api/admin/medecins/:id/rendez-vous` | next 30 days |
+| GET | `/api/admin/rendez-vous?centreId=&medecinId=&statut=&from=&to=&q=&page=&pageSize=` | paginated `{ items, total, page, pageSize }` |
+| PATCH | `/api/admin/rendez-vous/:id/annuler` | `{ motif }` required, future confirmed only |
+
+New error codes: `NAME_TAKEN`, `IN_USE`, `EMAIL_TAKEN`.
+- 2026-12-09 – Implemented with 15 tests (77 in total).

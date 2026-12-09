@@ -1,0 +1,108 @@
+<div class="page admin">
+  <header class="admin-head">
+    <div>
+      <h1 class="display">Médecins</h1>
+      <p class="muted">{{ medecins.value().length }} médecin{{ medecins.value().length > 1 ? 's' : '' }}</p>
+    </div>
+    <button type="button" class="btn btn--blue btn--sm" (click)="openCreate()"><ms-icon name="plus" [size]="18" />Ajouter un médecin</button>
+  </header>
+
+  <div class="toolbar" role="search">
+    <label class="search">
+      <ms-icon name="search" />
+      <span class="sr-only">Rechercher un médecin</span>
+      <input type="search" placeholder="Rechercher un nom" [ngModel]="q()" (ngModelChange)="q.set($event)">
+    </label>
+    <select class="input" aria-label="Centre" [ngModel]="centreId()" (ngModelChange)="centreId.set($event)">
+      <option [ngValue]="null">Tous les centres</option>
+      @for (c of centres.value(); track c.id) { <option [ngValue]="c.id">{{ c.nom }}</option> }
+    </select>
+    <select class="input" aria-label="Spécialité" [ngModel]="specialiteId()" (ngModelChange)="specialiteId.set($event)">
+      <option [ngValue]="null">Toutes les spécialités</option>
+      @for (s of specialites.value(); track s.id) { <option [ngValue]="s.id">{{ s.nom }}</option> }
+    </select>
+  </div>
+
+  @if (medecins.isLoading() && !medecins.value().length) {
+    <div class="grid-cards">@for (i of [1, 2, 3, 4]; track i) { <div class="skeleton card-skeleton"></div> }</div>
+  } @else {
+    <div class="grid-cards">
+      @for (m of medecins.value(); track m.id) {
+        <a class="doc" [routerLink]="['/admin/medecins', m.id]">
+          <span class="doc__avatar">{{ initials(m.nom) }}</span>
+          <span class="doc__body">
+            <strong>{{ m.nom }}</strong>
+            <span>{{ m.specialite.nom }} · {{ m.centre.nom }}</span>
+            <span class="doc__email">{{ m.compte?.email ?? 'Pas de compte' }}</span>
+            <span class="doc__tags">
+              @if (m.absenceEnCours) {
+                <span class="tag tag--absent">{{ label[m.absenceEnCours.motif] }}</span>
+              } @else {
+                <span class="tag tag--ok">Disponible</span>
+              }
+              <span class="tag">{{ m.nbRendezVousAVenir }} RDV à venir</span>
+            </span>
+          </span>
+          <ms-icon name="next" class="doc__go" />
+        </a>
+      } @empty {
+        <ms-empty-state icon="users" title="Aucun médecin trouvé" text="Modifiez la recherche ou les filtres." />
+      }
+    </div>
+  }
+</div>
+
+<dialog #dialog class="dialog" aria-labelledby="med-dlg">
+  <form [formGroup]="form" (ngSubmit)="create()" class="form" novalidate>
+    <h2 id="med-dlg">Nouveau médecin</h2>
+    @if (error()) { <div class="alert alert--danger" role="alert"><ms-icon name="warning" />{{ error() }}</div> }
+    <div class="field">
+      <label for="m-nom">Nom</label>
+      <input id="m-nom" class="input" formControlName="nom" [class.is-invalid]="invalid('nom')">
+      @if (invalid('nom')) { <span class="error">Nom obligatoire.</span> }
+    </div>
+    <div class="two">
+      <div class="field">
+        <label for="m-spec">Spécialité</label>
+        <select id="m-spec" class="input" formControlName="specialiteId" [class.is-invalid]="invalid('specialiteId')">
+          <option [ngValue]="0" disabled>Choisir…</option>
+          @for (s of specialites.value(); track s.id) { <option [ngValue]="s.id">{{ s.nom }}</option> }
+        </select>
+        @if (invalid('specialiteId')) { <span class="error">Choisissez une spécialité.</span> }
+      </div>
+      <div class="field">
+        <label for="m-centre">Centre d’affectation</label>
+        <select id="m-centre" class="input" formControlName="centreId" [class.is-invalid]="invalid('centreId')">
+          <option [ngValue]="0" disabled>Choisir…</option>
+          @for (c of centres.value(); track c.id) { <option [ngValue]="c.id">{{ c.nom }}</option> }
+        </select>
+        @if (invalid('centreId')) { <span class="error">Choisissez un centre.</span> }
+      </div>
+    </div>
+    <p class="section-label">Compte de connexion</p>
+    <div class="field">
+      <label for="m-email">E-mail</label>
+      <input id="m-email" type="email" class="input" formControlName="email" [class.is-invalid]="invalid('email')">
+      @if (invalid('email')) { <span class="error">E-mail valide obligatoire.</span> }
+    </div>
+    <div class="two">
+      <div class="field">
+        <label for="m-tel">Téléphone <span class="muted">(optionnel)</span></label>
+        <input id="m-tel" type="tel" class="input" formControlName="telephone">
+      </div>
+      <div class="field">
+        <label for="m-pwd">Mot de passe provisoire</label>
+        <input id="m-pwd" type="text" class="input" formControlName="motDePasse" autocomplete="off" [class.is-invalid]="invalid('motDePasse')">
+        @if (invalid('motDePasse')) { <span class="error">8 caractères minimum.</span> }
+      </div>
+    </div>
+    <label class="check">
+      <input type="checkbox" formControlName="horairesParDefaut">
+      <span>Horaires par défaut : lundi–vendredi, 08:00–12:00 et 14:00–17:00</span>
+    </label>
+    <div class="dialog__actions">
+      <button type="button" class="btn btn--light btn--sm" (click)="close()">Annuler</button>
+      <button type="submit" class="btn btn--dark btn--sm" [disabled]="saving()">{{ saving() ? 'Création…' : 'Créer le médecin' }}</button>
+    </div>
+  </form>
+</dialog>

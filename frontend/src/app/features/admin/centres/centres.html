@@ -1,0 +1,72 @@
+<div class="page admin">
+  <header class="admin-head">
+    <div>
+      <h1 class="display">Centres</h1>
+      <p class="muted">{{ centres.value().length }} centres médicaux</p>
+    </div>
+    <button type="button" class="btn btn--blue btn--sm" (click)="openCreate()"><ms-icon name="plus" [size]="18" />Ajouter un centre</button>
+  </header>
+
+  @if (centres.isLoading() && !centres.value().length) {
+    <div class="grid-cards">@for (i of [1, 2, 3]; track i) { <div class="skeleton card-skeleton"></div> }</div>
+  } @else {
+    <div class="grid-cards">
+      @for (c of centres.value(); track c.id) {
+        <article class="centre">
+          <div class="centre__top">
+            <span class="centre__badge">{{ c.nom.split(' ').pop()?.charAt(0) }}</span>
+            <div class="centre__actions">
+              <button type="button" class="icon-btn" (click)="openEdit(c)" [attr.aria-label]="'Modifier ' + c.nom"><ms-icon name="edit" [size]="18" /></button>
+              <button type="button" class="icon-btn danger" (click)="openDelete(c)" [attr.aria-label]="'Supprimer ' + c.nom"><ms-icon name="close" [size]="18" /></button>
+            </div>
+          </div>
+          <strong class="centre__name">{{ c.nom }}</strong>
+          <span class="centre__line"><ms-icon name="pin" [size]="16" />{{ c.adresse }}</span>
+          <span class="centre__line"><ms-icon name="phone" [size]="16" />{{ c.contact }}</span>
+          <div class="centre__stats">
+            <span>{{ c.nbMedecins }} médecin{{ c.nbMedecins > 1 ? 's' : '' }}</span>
+            <span>{{ c.nbSpecialites }} spécialité{{ c.nbSpecialites > 1 ? 's' : '' }}</span>
+          </div>
+        </article>
+      } @empty {
+        <ms-empty-state icon="building" title="Aucun centre" text="Ajoutez le premier centre médical." />
+      }
+    </div>
+  }
+</div>
+
+<dialog #dialog class="dialog" aria-labelledby="centre-dlg">
+  @if (mode() === 'delete') {
+    <h2 id="centre-dlg">Supprimer {{ current()?.nom }} ?</h2>
+    <p class="muted">Possible seulement si aucun médecin n’y est affecté.</p>
+    @if (error()) { <div class="alert alert--danger" role="alert"><ms-icon name="warning" />{{ error() }}</div> }
+    <div class="dialog__actions">
+      <button type="button" class="btn btn--light btn--sm" (click)="close()">Retour</button>
+      <button type="button" class="btn btn--sm btn-danger" [disabled]="saving()" (click)="save()">Supprimer</button>
+    </div>
+  } @else {
+    <form [formGroup]="form" (ngSubmit)="save()" class="form" novalidate>
+      <h2 id="centre-dlg">{{ mode() === 'create' ? 'Nouveau centre' : 'Modifier le centre' }}</h2>
+      @if (error()) { <div class="alert alert--danger" role="alert"><ms-icon name="warning" />{{ error() }}</div> }
+      <div class="field">
+        <label for="c-nom">Nom</label>
+        <input id="c-nom" class="input" formControlName="nom" [class.is-invalid]="invalid('nom')">
+        @if (invalid('nom')) { <span class="error">Nom obligatoire.</span> }
+      </div>
+      <div class="field">
+        <label for="c-adr">Adresse</label>
+        <input id="c-adr" class="input" formControlName="adresse" [class.is-invalid]="invalid('adresse')">
+        @if (invalid('adresse')) { <span class="error">Adresse obligatoire.</span> }
+      </div>
+      <div class="field">
+        <label for="c-tel">Contact</label>
+        <input id="c-tel" class="input" formControlName="contact" placeholder="+224 6XX XX XX XX ou e-mail" [class.is-invalid]="invalid('contact')">
+        @if (invalid('contact')) { <span class="error">Contact obligatoire.</span> }
+      </div>
+      <div class="dialog__actions">
+        <button type="button" class="btn btn--light btn--sm" (click)="close()">Annuler</button>
+        <button type="submit" class="btn btn--dark btn--sm" [disabled]="saving()">{{ saving() ? 'Enregistrement…' : 'Enregistrer' }}</button>
+      </div>
+    </form>
+  }
+</dialog>
