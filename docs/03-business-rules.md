@@ -38,3 +38,10 @@
 
 ## History
 - 2026-12-09 – Rules agreed, including doctor actions.
+
+## Implementation (step 2)
+- Free slots are computed in ONE SQL query (`backend/src/modules/creneaux/creneaux.service.ts`), in the centres' timezone.
+- Booking runs in a transaction: absence check → slot must be in the free list → insert.
+  If two people book the same slot at the same time, the database's unique index rejects the second (tested).
+- A booking must start exactly on a free slot (e.g. 09:10 is refused), at most 90 days ahead.
+- 2026-12-09 – Rules 1–4, booking and patient cancelling implemented and tested.

@@ -38,3 +38,25 @@ Consistent shape: `{ "message": "...", "code": "SLOT_TAKEN" }` with proper HTTP 
 
 ## History
 - 2026-12-09 – Endpoints agreed, doctor routes added.
+
+## Implemented in step 2 (backend-core)
+| Method | Route | Access | Notes |
+|--------|-------|--------|-------|
+| GET | `/api/health` | public | server + database check |
+| GET | `/api/centres` | public | with `nbMedecins`, `nbSpecialites` |
+| GET | `/api/centres/:id` | public | |
+| GET | `/api/centres/:id/specialites` | public | only specialties with a doctor in that centre, with `nbMedecins` |
+| GET | `/api/specialites` | public | |
+| GET | `/api/medecins?centreId=&specialiteId=` | public | each doctor has `absenceEnCours` and `prochainCreneau` |
+| GET | `/api/medecins/:id` | public | |
+| GET | `/api/medecins/:id/creneaux?date=AAAA-MM-JJ` | public | `{ travaille, absence, dureeMinutes, creneaux[{date, heure, debut, fin}] }` |
+| POST | `/api/rendez-vous` | PATIENT | body `{ medecinId, debut (ISO), motif? }` → 201 |
+| GET | `/api/rendez-vous/mes-rendez-vous` | PATIENT | newest first |
+| PATCH | `/api/rendez-vous/:id/annuler` | PATIENT | body `{ motif? }` |
+
+Error codes used: `VALIDATION_ERROR` (400), `SLOT_IN_PAST` (400), `TOO_FAR_AHEAD` (400),
+`UNAUTHENTICATED` / `INVALID_TOKEN` (401), `FORBIDDEN` (403), `NOT_FOUND` (404),
+`DOCTOR_ABSENT`, `SLOT_UNAVAILABLE`, `SLOT_TAKEN`, `PATIENT_BUSY`, `NOT_CANCELLABLE`, `ALREADY_STARTED` (409).
+A patient asking for someone else's appointment gets 404 (we don't reveal it exists).
+
+- 2026-12-09 – Step 2 endpoints implemented and covered by 32 integration tests.
