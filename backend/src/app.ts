@@ -3,6 +3,7 @@ import express from 'express';
 import { env } from './config/env';
 import { pool } from './lib/db';
 import { errorHandler, notFoundHandler } from './middlewares/error-handler';
+import { authRouter } from './modules/auth/auth.routes';
 import { centresRouter } from './modules/centres/centres.routes';
 import { medecinsRouter } from './modules/medecins/medecins.routes';
 import { rendezVousRouter } from './modules/rendez-vous/rendez-vous.routes';
@@ -22,6 +23,7 @@ export function createApp() {
     res.json({ status: 'ok' });
   });
 
+  app.use('/api/auth', authRouter);
   app.use('/api/centres', centresRouter);
   app.use('/api/specialites', specialitesRouter);
   app.use('/api/medecins', medecinsRouter);
