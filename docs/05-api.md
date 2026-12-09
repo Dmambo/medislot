@@ -60,3 +60,22 @@ Error codes used: `VALIDATION_ERROR` (400), `SLOT_IN_PAST` (400), `TOO_FAR_AHEAD
 A patient asking for someone else's appointment gets 404 (we don't reveal it exists).
 
 - 2026-12-09 – Step 2 endpoints implemented and covered by 32 integration tests.
+
+## Implemented in step 5 (doctor-space) – role MEDECIN, own data only
+The doctor's id always comes from the login token, never from the URL.
+
+| Method | Route | Notes |
+|--------|-------|-------|
+| GET | `/api/medecin/me/dashboard` | today: stats, next patient, today's list, current / next absence |
+| GET | `/api/medecin/me/rendez-vous?from=&to=` | default 7 days from today, max 62 days |
+| PATCH | `/api/medecin/me/rendez-vous/:id/statut` | `{ statut: 'TERMINE' \| 'ABSENT_PATIENT' }` or `{ statut: 'ANNULE', motif }` |
+| GET / POST | `/api/medecin/me/horaires` | `{ jourSemaine 1–7, heureDebut 'HH:MM', heureFin }` |
+| PUT / DELETE | `/api/medecin/me/horaires/:id` | |
+| GET / POST | `/api/medecin/me/absences` | POST returns `{ absence, rendezVousImpactes[] }` |
+| POST | `/api/medecin/me/absences/:id/annuler-rendez-vous` | cancels every confirmed appointment in the period → `{ nbAnnules }` |
+| DELETE | `/api/medecin/me/absences/:id` | not allowed once the absence is over (history) |
+
+New error codes: `NOT_STARTED`, `ALREADY_CLOSED`, `HORAIRE_OVERLAP`, `INVALID_RANGE`, `RANGE_TOO_LONG`,
+`ABSENCE_OVERLAP`, `ABSENCE_IN_PAST`, `ABSENCE_PAST`.
+
+- 2026-12-09 – Implemented with 19 tests (62 in total).

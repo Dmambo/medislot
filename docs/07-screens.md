@@ -63,3 +63,16 @@ Angular 22, standalone components, signals, `httpResource` for reads, lazy-loade
 - Session (JWT) in localStorage; an expired token logs out and returns to the login page.
 - Verified in a real browser (Playwright, 390 px and 1366 px): full booking, login mid-flow, cancel, absence message — no JS errors.
 - 2026-12-09 – Patient side implemented.
+
+## Implemented in step 5 (doctor space)
+Layout: left sidebar on desktop, bottom tabs on mobile (shared with the admin space).
+
+| Route | Screen |
+|-------|--------|
+| `/medecin` | Today: blue "next patient" card, 3 stats, timeline of the day with actions, absence banner, absence shortcut |
+| `/medecin/agenda` | Week navigation, status filters, appointments grouped by day, actions |
+| `/medecin/horaires` | Weekly schedule (ranges removable), add-range form, hours per week |
+| `/medecin/absences` | Declare form (dates, reason chips, comment), affected bookings box with "cancel all", current/upcoming and past lists |
+
+Shared component `ms-rdv-item`: one appointment with its actions (Terminé / Patient absent after start, Annuler with required reason before).
+- 2026-12-09 – Verified in a real browser on mobile and desktop, no JS errors.

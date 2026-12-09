@@ -5,6 +5,7 @@ import { pool } from './lib/db';
 import { errorHandler, notFoundHandler } from './middlewares/error-handler';
 import { authRouter } from './modules/auth/auth.routes';
 import { centresRouter } from './modules/centres/centres.routes';
+import { medecinSpaceRouter } from './modules/medecin-space/medecin-space.routes';
 import { medecinsRouter } from './modules/medecins/medecins.routes';
 import { rendezVousRouter } from './modules/rendez-vous/rendez-vous.routes';
 import { specialitesRouter } from './modules/specialites/specialites.routes';
@@ -28,6 +29,7 @@ export function createApp() {
   app.use('/api/specialites', specialitesRouter);
   app.use('/api/medecins', medecinsRouter);
   app.use('/api/rendez-vous', rendezVousRouter);
+  app.use('/api/medecin/me', medecinSpaceRouter);
 
   app.use(notFoundHandler);
   app.use(errorHandler);
