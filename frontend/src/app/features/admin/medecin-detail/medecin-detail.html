@@ -1,0 +1,96 @@
+<div class="page admin">
+  <a routerLink="/admin/medecins" class="back"><ms-icon name="back" [size]="18" />Médecins</a>
+
+  @if (medecin.isLoading() && !medecin.hasValue()) {
+    <div class="skeleton card-skeleton"></div>
+  } @else if (medecin.error()) {
+    <ms-empty-state icon="users" title="Médecin introuvable">
+      <a class="btn btn--dark btn--sm" routerLink="/admin/medecins">Retour à la liste</a>
+    </ms-empty-state>
+  } @else if (medecin.value(); as m) {
+    <section class="profile">
+      <span class="profile__avatar">{{ initials(m.nom) }}</span>
+      <div class="profile__body">
+        <h1>{{ m.nom }}</h1>
+        <span>{{ m.specialite.nom }} · {{ m.centre.nom }}</span>
+        <span class="profile__account"><ms-icon name="user" [size]="14" />{{ m.compte?.email ?? 'Pas de compte' }}@if (m.compte?.telephone) { · {{ m.compte?.telephone }} }</span>
+        <span class="profile__tags">
+          @if (m.absenceEnCours) {
+            <span class="tag tag--absent">{{ label[m.absenceEnCours.motif] }} jusqu’au {{ until(m.absenceEnCours.dateFin) }}</span>
+          } @else {
+            <span class="tag tag--ok">Disponible</span>
+          }
+          <span class="tag">{{ m.nbRendezVousAVenir }} RDV à venir</span>
+        </span>
+      </div>
+      <div class="profile__actions">
+        <button type="button" class="btn btn--light btn--sm" (click)="openEdit()"><ms-icon name="edit" [size]="16" />Modifier</button>
+        <button type="button" class="icon-btn danger" (click)="openDelete()" aria-label="Supprimer le médecin"><ms-icon name="close" [size]="18" /></button>
+      </div>
+    </section>
+
+    <div class="tabs" role="tablist">
+      <button type="button" role="tab" [class.active]="onglet() === 'horaires'" [attr.aria-selected]="onglet() === 'horaires'" (click)="onglet.set('horaires')">Horaires</button>
+      <button type="button" role="tab" [class.active]="onglet() === 'absences'" [attr.aria-selected]="onglet() === 'absences'" (click)="onglet.set('absences')">Absences</button>
+      <button type="button" role="tab" [class.active]="onglet() === 'rdv'" [attr.aria-selected]="onglet() === 'rdv'" (click)="onglet.set('rdv')">Prochains RDV</button>
+    </div>
+
+    @switch (onglet()) {
+      @case ('horaires') { <ms-medecin-horaires [base]="base()" [embedded]="true" /> }
+      @case ('absences') { <ms-medecin-absences [base]="base()" [embedded]="true" /> }
+      @case ('rdv') {
+        <div class="rdvs">
+          @for (r of rdvs.value(); track r.id) {
+            <div class="rdv">
+              <span class="rdv__when">{{ when(r.debut) }}</span>
+              <span class="rdv__who"><strong>{{ r.patient.nom }}</strong>@if (r.motif) { <span>{{ r.motif }}</span> }</span>
+              <ms-status-badge [statut]="r.statut" />
+            </div>
+          } @empty {
+            <ms-empty-state icon="calendar" title="Aucun rendez-vous dans les 30 prochains jours" />
+          }
+        </div>
+      }
+    }
+  }
+</div>
+
+<dialog #dialog class="dialog" aria-labelledby="det-dlg">
+  @if (mode() === 'delete') {
+    <h2 id="det-dlg">Supprimer {{ medecin.value()?.nom }} ?</h2>
+    <p class="muted">Possible seulement s’il n’a aucun rendez-vous (l’historique est conservé). Son compte de connexion sera supprimé.</p>
+    @if (error()) { <div class="alert alert--danger" role="alert"><ms-icon name="warning" />{{ error() }}</div> }
+    <div class="dialog__actions">
+      <button type="button" class="btn btn--light btn--sm" (click)="close()">Retour</button>
+      <button type="button" class="btn btn--sm btn-danger" [disabled]="saving()" (click)="save()">Supprimer</button>
+    </div>
+  } @else {
+    <form [formGroup]="form" (ngSubmit)="save()" class="form" novalidate>
+      <h2 id="det-dlg">Modifier la fiche</h2>
+      @if (error()) { <div class="alert alert--danger" role="alert"><ms-icon name="warning" />{{ error() }}</div> }
+      <div class="field"><label for="d-nom">Nom</label><input id="d-nom" class="input" formControlName="nom"></div>
+      <div class="two">
+        <div class="field">
+          <label for="d-spec">Spécialité</label>
+          <select id="d-spec" class="input" formControlName="specialiteId">
+            @for (s of specialites.value(); track s.id) { <option [ngValue]="s.id">{{ s.nom }}</option> }
+          </select>
+        </div>
+        <div class="field">
+          <label for="d-centre">Centre</label>
+          <select id="d-centre" class="input" formControlName="centreId">
+            @for (c of centres.value(); track c.id) { <option [ngValue]="c.id">{{ c.nom }}</option> }
+          </select>
+        </div>
+      </div>
+      <div class="two">
+        <div class="field"><label for="d-email">E-mail de connexion</label><input id="d-email" type="email" class="input" formControlName="email"></div>
+        <div class="field"><label for="d-tel">Téléphone</label><input id="d-tel" type="tel" class="input" formControlName="telephone"></div>
+      </div>
+      <div class="dialog__actions">
+        <button type="button" class="btn btn--light btn--sm" (click)="close()">Annuler</button>
+        <button type="submit" class="btn btn--dark btn--sm" [disabled]="saving()">{{ saving() ? 'Enregistrement…' : 'Enregistrer' }}</button>
+      </div>
+    </form>
+  }
+</dialog>

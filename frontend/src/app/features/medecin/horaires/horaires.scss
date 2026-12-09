@@ -119,3 +119,9 @@
   height: 64px;
   border-radius: 18px;
 }
+
+.embedded {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}

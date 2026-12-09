@@ -1,5 +1,5 @@
 import { httpResource } from '@angular/common/http';
-import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject, input, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { firstValueFrom } from 'rxjs';
 import { environment } from '../../../../environments/environment';
@@ -21,7 +21,12 @@ export class MedecinHoraires {
   private readonly service = inject(MedecinSpaceService);
   private readonly toast = inject(ToastService);
 
-  protected readonly horaires = httpResource<Horaire[]>(() => `${environment.apiUrl}/medecin/me/horaires`, { defaultValue: [] });
+  /** Adresse de l'API : l'espace médecin par défaut, ou /admin/medecins/:id pour l'admin. */
+  readonly base = input(`${environment.apiUrl}/medecin/me`);
+  /** Intégré dans une autre page (fiche médecin admin) : sans grand titre. */
+  readonly embedded = input(false);
+
+  protected readonly horaires = httpResource<Horaire[]>(() => `${this.base()}/horaires`, { defaultValue: [] });
 
   protected readonly semaine = computed(() =>
     JOURS.map((label, i) => ({ jour: i + 1, label, plages: this.horaires.value().filter((h) => h.jourSemaine === i + 1) })),
@@ -47,7 +52,7 @@ export class MedecinHoraires {
     this.saving.set(true);
     try {
       const h = await firstValueFrom(
-        this.service.ajouterHoraire({ jourSemaine: this.jour(), heureDebut: this.debut(), heureFin: this.fin() }),
+        this.service.ajouterHoraire({ jourSemaine: this.jour(), heureDebut: this.debut(), heureFin: this.fin() }, this.base()),
       );
       this.horaires.update((list) => [...list, h]);
       this.toast.success(`${JOURS[h.jourSemaine - 1]} ${h.heureDebut}–${h.heureFin} ajouté.`);
@@ -60,7 +65,7 @@ export class MedecinHoraires {
 
   protected async remove(h: Horaire): Promise<void> {
     try {
-      await firstValueFrom(this.service.supprimerHoraire(h.id));
+      await firstValueFrom(this.service.supprimerHoraire(h.id, this.base()));
       this.horaires.update((list) => list.filter((x) => x.id !== h.id));
       this.toast.success('Plage supprimée.');
     } catch (err) {

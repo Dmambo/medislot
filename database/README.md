@@ -36,3 +36,6 @@ Les 10 médecins ont un compte : initiale.nom@medislot.test (ex. i.sow@medislot.
 - Un compte MEDECIN est obligatoirement lié à une fiche médecin.
 - E-mail unique sans tenir compte des majuscules.
 - Impossible de supprimer un centre ou une spécialité qui a encore des médecins.
+
+> Les jours ouvrés, `seed.sql` ajoute aussi 5 rendez-vous le matin même (terminés si l'heure est passée),
+> pour que les tableaux de bord médecin et admin ne soient pas vides pendant l'évaluation.

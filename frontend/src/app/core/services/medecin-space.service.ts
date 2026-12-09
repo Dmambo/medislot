@@ -14,23 +14,24 @@ export class MedecinSpaceService {
     return this.http.patch<RendezVous>(`${this.api}/rendez-vous/${id}/statut`, change);
   }
 
-  ajouterHoraire(data: Omit<Horaire, 'id' | 'medecinId'>) {
-    return this.http.post<Horaire>(`${this.api}/horaires`, data);
+  // Les méthodes suivantes servent aussi à l'admin : `base` = /admin/medecins/:id
+  ajouterHoraire(data: Omit<Horaire, 'id' | 'medecinId'>, base = this.api) {
+    return this.http.post<Horaire>(`${base}/horaires`, data);
   }
 
-  supprimerHoraire(id: number) {
-    return this.http.delete<void>(`${this.api}/horaires/${id}`);
+  supprimerHoraire(id: number, base = this.api) {
+    return this.http.delete<void>(`${base}/horaires/${id}`);
   }
 
-  declarerAbsence(data: { dateDebut: string; dateFin: string; motif: MotifAbsence; commentaire?: string }) {
-    return this.http.post<{ absence: AbsenceDetail; rendezVousImpactes: RendezVous[] }>(`${this.api}/absences`, data);
+  declarerAbsence(data: { dateDebut: string; dateFin: string; motif: MotifAbsence; commentaire?: string }, base = this.api) {
+    return this.http.post<{ absence: AbsenceDetail; rendezVousImpactes: RendezVous[] }>(`${base}/absences`, data);
   }
 
-  annulerRdvDeLAbsence(absenceId: number) {
-    return this.http.post<{ nbAnnules: number }>(`${this.api}/absences/${absenceId}/annuler-rendez-vous`, {});
+  annulerRdvDeLAbsence(absenceId: number, base = this.api) {
+    return this.http.post<{ nbAnnules: number }>(`${base}/absences/${absenceId}/annuler-rendez-vous`, {});
   }
 
-  supprimerAbsence(id: number) {
-    return this.http.delete<void>(`${this.api}/absences/${id}`);
+  supprimerAbsence(id: number, base = this.api) {
+    return this.http.delete<void>(`${base}/absences/${id}`);
   }
 }

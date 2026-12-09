@@ -76,3 +76,14 @@ Layout: left sidebar on desktop, bottom tabs on mobile (shared with the admin sp
 
 Shared component `ms-rdv-item`: one appointment with its actions (Terminé / Patient absent after start, Annuler with required reason before).
 - 2026-12-09 – Verified in a real browser on mobile and desktop, no JS errors.
+
+## Implemented in step 6 (admin space)
+| Route | Screen |
+|-------|--------|
+| `/admin` | Overview: dark card with today's total and a bar per centre, 4 totals, doctors absent today (one-click cancel of their bookings), quick add, last cancellations |
+| `/admin/centres` | Cards with address/contact/counts, add/edit/delete dialogs (`?nouveau=1` opens the form) |
+| `/admin/specialites` | Inline add, rename, delete (disabled while doctors use it) |
+| `/admin/medecins` | Search + centre/specialty filters, cards, "new doctor" dialog (login account + default hours) |
+| `/admin/medecins/:id` | Profile card, edit/delete, tabs: Horaires / Absences (same screens as the doctor space, reused) / Prochains RDV |
+| `/admin/rendez-vous` | Filters (patient, centre, doctor, status, dates), table on desktop / cards on mobile, pagination, cancel with reason |
+- 2026-12-09 – Verified in a real browser (390 px and 1440 px), no JS errors.

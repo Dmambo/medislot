@@ -201,3 +201,9 @@
     color: var(--ms-danger-ink);
   }
 }
+
+.embedded {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}

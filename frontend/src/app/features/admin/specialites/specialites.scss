@@ -1,0 +1,54 @@
+.add {
+  display: flex;
+  gap: 8px;
+
+  .input {
+    flex: 1;
+  }
+}
+
+.list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.spec {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 14px;
+  border-radius: 20px;
+  background: var(--ms-surface);
+  box-shadow: var(--ms-shadow-card);
+}
+
+.spec__icon {
+  flex: none;
+  width: 44px;
+  height: 44px;
+  border-radius: 14px;
+  display: grid;
+  place-items: center;
+  background: var(--ms-blue-soft);
+  color: var(--ms-blue);
+}
+
+.spec__name {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+}
+
+.spec__edit {
+  flex: 1;
+  min-height: 44px;
+}
+
+.icon-btn:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+}
