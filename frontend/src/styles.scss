@@ -1,1 +1,352 @@
-/* You can add global styles to this file, and also import other style files */
+/* =====================================================================
+   MediSlot – styles globaux (mobile first)
+   Couleurs, typos et arrondis : src/styles/_tokens.scss (docs/06)
+   ===================================================================== */
+@use 'tokens';
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  min-height: 100dvh;
+  background: var(--ms-bg);
+  color: var(--ms-ink);
+  font-family: var(--ms-font-body);
+  font-size: 16px;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+}
+
+h1,
+h2,
+h3 {
+  margin: 0;
+  line-height: 1.05;
+}
+
+p {
+  margin: 0;
+}
+
+a {
+  color: var(--ms-blue);
+}
+
+a:hover {
+  color: var(--ms-blue-dark);
+}
+
+button,
+input,
+select,
+textarea {
+  font: inherit;
+  color: inherit;
+}
+
+img,
+svg {
+  display: block;
+}
+
+:focus-visible {
+  outline: 3px solid var(--ms-blue);
+  outline-offset: 2px;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+/* ---------- Mise en page ---------- */
+.page {
+  width: 100%;
+  max-width: 1120px;
+  margin: 0 auto;
+  padding: 24px 20px 120px;
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+
+  @media (min-width: 900px) {
+    padding: 40px 32px 64px;
+  }
+}
+
+.page--narrow {
+  max-width: 760px;
+}
+
+/* ---------- Titres ---------- */
+.display {
+  font-family: var(--ms-font-display);
+  font-weight: 800;
+  letter-spacing: -0.045em;
+  line-height: 0.98;
+  font-size: clamp(36px, 8vw, 56px);
+}
+
+.title {
+  font-family: var(--ms-font-display);
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  font-size: 24px;
+}
+
+.eyebrow {
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--ms-ink-soft);
+}
+
+.muted {
+  color: var(--ms-ink-soft);
+}
+
+/* ---------- Boutons ---------- */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  min-height: 52px;
+  padding: 0 22px;
+  border: none;
+  border-radius: var(--ms-radius-md);
+  font-size: 16px;
+  font-weight: 800;
+  text-decoration: none;
+  cursor: pointer;
+  transition: transform 0.12s ease, background-color 0.15s ease, box-shadow 0.15s ease;
+
+  &:active {
+    transform: scale(0.98);
+  }
+
+  &:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+    transform: none;
+  }
+}
+
+.btn--dark {
+  background: var(--ms-ink);
+  color: #fff;
+
+  &:hover {
+    color: #fff;
+    background: #1d2236;
+  }
+}
+
+.btn--blue {
+  background: var(--ms-blue);
+  color: #fff;
+
+  &:hover {
+    color: #fff;
+    background: var(--ms-blue-dark);
+  }
+}
+
+.btn--amber {
+  background: var(--ms-amber);
+  color: var(--ms-ink);
+
+  &:hover {
+    color: var(--ms-ink);
+    background: #f5a30c;
+  }
+}
+
+.btn--light {
+  background: var(--ms-surface);
+  color: var(--ms-ink);
+  box-shadow: var(--ms-shadow-card);
+
+  &:hover {
+    color: var(--ms-ink);
+  }
+}
+
+.btn--danger {
+  background: var(--ms-surface);
+  color: var(--ms-danger-ink);
+  box-shadow: inset 0 0 0 1px #f6b9ab;
+
+  &:hover {
+    color: var(--ms-danger-ink);
+    background: var(--ms-danger-soft);
+  }
+}
+
+.btn--block {
+  width: 100%;
+}
+
+.btn--sm {
+  min-height: 44px;
+  padding: 0 16px;
+  font-size: 14px;
+  border-radius: var(--ms-radius-sm);
+}
+
+/* ---------- Cartes ---------- */
+.card {
+  background: var(--ms-surface);
+  border-radius: var(--ms-radius-lg);
+  box-shadow: var(--ms-shadow-card);
+  padding: 20px;
+}
+
+/* ---------- Puces ---------- */
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 36px;
+  padding: 0 12px;
+  border-radius: 999px;
+  background: var(--ms-surface);
+  box-shadow: var(--ms-shadow-card);
+  color: var(--ms-ink);
+  font-size: 13px;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+/* ---------- Formulaires ---------- */
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+
+  label {
+    font-size: 14px;
+    font-weight: 700;
+  }
+
+  .hint {
+    font-size: 13px;
+    color: var(--ms-ink-soft);
+  }
+
+  .error {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--ms-danger-ink);
+  }
+}
+
+.input {
+  width: 100%;
+  min-height: 52px;
+  padding: 0 16px;
+  border: none;
+  border-radius: var(--ms-radius-md);
+  background: var(--ms-surface);
+  box-shadow: inset 0 0 0 1px #d9d8d1;
+  font-size: 16px;
+  outline: none;
+
+  &:focus {
+    box-shadow: inset 0 0 0 2px var(--ms-blue);
+  }
+
+  &.is-invalid {
+    box-shadow: inset 0 0 0 2px #e0533a;
+  }
+}
+
+textarea.input {
+  padding: 14px 16px;
+  min-height: 104px;
+  resize: vertical;
+}
+
+/* ---------- Alertes ---------- */
+.alert {
+  display: flex;
+  gap: 12px;
+  padding: 16px;
+  border-radius: var(--ms-radius-md);
+  font-size: 14px;
+  line-height: 1.5;
+
+  strong {
+    display: block;
+    font-size: 15px;
+  }
+}
+
+.alert--warning {
+  background: var(--ms-amber-soft);
+  color: var(--ms-amber-ink);
+}
+
+.alert--danger {
+  background: var(--ms-danger-soft);
+  color: var(--ms-danger-ink);
+}
+
+.alert--info {
+  background: var(--ms-blue-soft);
+  color: #1a2a8c;
+}
+
+/* ---------- Barre d'action collée en bas (mobile) ---------- */
+.sticky-cta {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 20;
+  padding: 16px 20px calc(18px + env(safe-area-inset-bottom));
+  background: linear-gradient(rgba(245, 244, 239, 0), var(--ms-bg) 32%);
+
+  @media (min-width: 900px) {
+    position: static;
+    padding: 8px 0 0;
+    background: none;
+  }
+}
+
+/* ---------- Chargement ---------- */
+.skeleton {
+  border-radius: var(--ms-radius-lg);
+  background: linear-gradient(90deg, #ecebe5 0%, #f6f5f1 50%, #ecebe5 100%);
+  background-size: 200% 100%;
+  animation: skeleton 1.2s ease-in-out infinite;
+}
+
+@keyframes skeleton {
+  from {
+    background-position: 200% 0;
+  }
+  to {
+    background-position: -200% 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}

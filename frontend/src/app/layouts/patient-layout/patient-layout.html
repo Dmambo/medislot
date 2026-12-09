@@ -1,0 +1,36 @@
+<header class="header" [class.header--booking]="inBooking()">
+  <div class="header__inner">
+    <a routerLink="/" class="logo" aria-label="MediSlot, accueil">
+      <span class="logo__mark" aria-hidden="true"><span></span><span></span></span>
+      medislot
+    </a>
+
+    <nav class="nav" aria-label="Navigation">
+      <a routerLink="/reserver" routerLinkActive="active">Prendre rendez-vous</a>
+      @if (auth.role() === 'PATIENT') {
+        <a routerLink="/mes-rendez-vous" routerLinkActive="active">Mes rendez-vous</a>
+      }
+    </nav>
+
+    <div class="account">
+      @if (auth.user(); as user) {
+        <span class="account__name">{{ user.nom }}</span>
+        <span class="avatar" aria-hidden="true">{{ auth.initials() }}</span>
+        <button type="button" class="icon-btn" (click)="auth.logout()" aria-label="Se déconnecter">
+          <ms-icon name="logout" />
+        </button>
+      } @else {
+        <a routerLink="/connexion" class="btn btn--sm btn--light">Se connecter</a>
+        <a routerLink="/inscription" class="btn btn--sm btn--dark signup">Créer un compte</a>
+      }
+    </div>
+  </div>
+</header>
+
+<main id="contenu">
+  <router-outlet />
+</main>
+
+@if (!inBooking()) {
+  <ms-tab-bar class="tabs" [role]="auth.role()" />
+}

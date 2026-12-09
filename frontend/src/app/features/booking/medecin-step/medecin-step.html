@@ -1,0 +1,56 @@
+<div class="page booking">
+  <ms-step-header [step]="3" back="/reserver/specialite" />
+  <h1 class="display booking__title">Votre<br>médecin</h1>
+
+  <div class="summary">
+    <a class="chip" routerLink="/reserver"><ms-icon name="pin" [size]="16" />{{ booking.centre()?.nom }}</a>
+    <a class="chip" routerLink="/reserver/specialite"><ms-icon name="cross" [size]="16" />{{ booking.specialite()?.nom }}</a>
+  </div>
+
+  @if (medecins.isLoading()) {
+    <div class="docs">
+      @for (i of [1, 2]; track i) { <div class="skeleton doc-skeleton"></div> }
+    </div>
+  } @else {
+    <div class="docs" role="radiogroup" aria-label="Médecins">
+      @for (m of medecins.value(); track m.id) {
+        <button type="button" class="doc" role="radio" [class.selected]="m.id === booking.medecin()?.id"
+                [attr.aria-checked]="m.id === booking.medecin()?.id" (click)="booking.setMedecin(m)">
+          <span class="doc__head">
+            <span class="doc__avatar">{{ initials(m) }}</span>
+            <span class="doc__who">
+              <strong>{{ m.nom }}</strong>
+              <span>{{ m.specialite.nom }} · {{ m.centre.nom }}</span>
+            </span>
+          </span>
+          <span class="doc__slot">
+            <span class="doc__slot-text">
+              @if (nextSlot(m); as next) {
+                <span>{{ m.absenceEnCours ? 'De retour le' : 'Prochain créneau' }}</span>
+                <strong>{{ next }}</strong>
+              } @else {
+                <span>Disponibilité</span>
+                <strong>Aucun créneau libre</strong>
+              }
+            </span>
+            @if (m.absenceEnCours) {
+              <span class="pill pill--absent">{{ absenceLabel(m) }}</span>
+            } @else if (m.prochainCreneau) {
+              <span class="pill pill--ok">Disponible</span>
+            }
+          </span>
+        </button>
+      } @empty {
+        <ms-empty-state icon="users" title="Aucun médecin" text="Aucun médecin de cette spécialité dans ce centre." />
+      }
+    </div>
+  }
+
+  <div class="sticky-cta">
+    @if (booking.medecin()) {
+      <a class="btn btn--dark btn--block" routerLink="/reserver/creneau">Choisir un créneau</a>
+    } @else {
+      <button type="button" class="btn btn--dark btn--block" disabled>Choisissez un médecin</button>
+    }
+  </div>
+</div>

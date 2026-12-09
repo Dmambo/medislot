@@ -1,0 +1,76 @@
+<div class="page page--narrow">
+  <div class="head">
+    <h1 class="display">Mes rendez-vous</h1>
+    <a class="btn btn--blue btn--sm" routerLink="/reserver"><ms-icon name="plus" [size]="18" />Nouveau</a>
+  </div>
+
+  <div class="tabs" role="tablist">
+    <button type="button" role="tab" [class.active]="tab() === 'avenir'" [attr.aria-selected]="tab() === 'avenir'"
+            (click)="tab.set('avenir')">À venir ({{ aVenir().length }})</button>
+    <button type="button" role="tab" [class.active]="tab() === 'passes'" [attr.aria-selected]="tab() === 'passes'"
+            (click)="tab.set('passes')">Passés ({{ passes().length }})</button>
+  </div>
+
+  @if (rdvs.isLoading()) {
+    @for (i of [1, 2, 3]; track i) { <div class="skeleton rdv-skeleton"></div> }
+  } @else if (rdvs.error()) {
+    <div class="alert alert--danger" role="alert"><ms-icon name="warning" />Impossible de charger vos rendez-vous.
+      <button type="button" class="btn btn--sm btn--light" (click)="rdvs.reload()">Réessayer</button></div>
+  } @else {
+    <div class="list">
+      @for (r of list(); track r.id) {
+        <article class="rdv" [class.rdv--cancelled]="r.statut === 'ANNULE'">
+          <div class="rdv__date" aria-hidden="true">
+            <span>{{ dow(r.debut) }}</span>
+            <strong>{{ dayNum(r.debut) }}</strong>
+            <span>{{ month(r.debut) }}</span>
+          </div>
+          <div class="rdv__body">
+            <div class="rdv__top">
+              <strong>{{ r.medecin.nom }}</strong>
+              <ms-status-badge [statut]="r.statut" />
+            </div>
+            <span class="sr-only">{{ longDay(r.debut) }}</span>
+            <span class="rdv__line">{{ r.specialite.nom }} · {{ hours(r) }}</span>
+            <span class="rdv__line muted">{{ r.centre.nom }}</span>
+            @if (r.statut === 'ANNULE') {
+              <span class="rdv__note">{{ cancelNote(r) }}</span>
+            }
+            @if (canCancel(r)) {
+              <button type="button" class="rdv__cancel" (click)="askCancel(r)">Annuler ce rendez-vous</button>
+            }
+          </div>
+        </article>
+      } @empty {
+        @if (tab() === 'avenir') {
+          <ms-empty-state title="Aucun rendez-vous à venir" text="Réservez une consultation en quelques clics.">
+            <a class="btn btn--dark btn--sm" routerLink="/reserver">Prendre rendez-vous</a>
+          </ms-empty-state>
+        } @else {
+          <ms-empty-state icon="clock" title="Aucun rendez-vous passé" />
+        }
+      }
+    </div>
+  }
+</div>
+
+<dialog #dialog class="dialog" aria-labelledby="dlg-title" (close)="toCancel.set(null)">
+  @if (toCancel(); as r) {
+    <h2 id="dlg-title">Annuler ce rendez-vous ?</h2>
+    <p class="muted">{{ r.medecin.nom }}, {{ longDay(r.debut) }} à {{ hours(r).slice(0, 5) }}. Le créneau sera libéré pour un autre patient.</p>
+    @if (cancelError()) {
+      <div class="alert alert--danger" role="alert"><ms-icon name="warning" />{{ cancelError() }}</div>
+    }
+    <div class="field">
+      <label for="raison">Raison <span class="muted">(optionnel)</span></label>
+      <input id="raison" class="input" maxlength="500" placeholder="Ex. : empêchement"
+             [ngModel]="cancelReason()" (ngModelChange)="cancelReason.set($event)">
+    </div>
+    <div class="dialog__actions">
+      <button type="button" class="btn btn--light btn--sm" (click)="closeDialog()">Garder le rendez-vous</button>
+      <button type="button" class="btn btn--sm dialog__danger" [disabled]="cancelling()" (click)="confirmCancel()">
+        {{ cancelling() ? 'Annulation…' : 'Oui, annuler' }}
+      </button>
+    </div>
+  }
+</dialog>
