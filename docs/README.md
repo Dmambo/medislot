@@ -19,4 +19,5 @@ to its **History** section.
 | 08 | [08-project-structure-and-build-plan.md](08-project-structure-and-build-plan.md) | Repo layout and build order | Agreed |
 | 09 | [09-deployment.md](09-deployment.md) | Hosting | Planned |
 | 11 | [11-git-workflow.md](11-git-workflow.md) | Branches, commits, merging | Agreed |
+| 12 | [12-tests.md](12-tests.md) | Tests and CI | Agreed |
 | 10 | [10-open-questions.md](10-open-questions.md) | Things still to decide | Open |
