@@ -8,7 +8,7 @@ Application de prise de rendez-vous médical – Test technique Développeur(se)
 
 ```
 medi-slot/
-├── backend/    API Node.js + Express + TypeScript + Prisma
+├── backend/    API Node.js + Express + TypeScript + PostgreSQL
 ├── frontend/   Application Angular
 ├── database/   Scripts SQL (création des tables + données de test)
 └── docs/       Décisions du projet

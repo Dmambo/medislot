@@ -7,14 +7,14 @@ medi-slot/
 ├── .gitignore  .editorconfig
 ├── docs/                   decision files (this folder)
 ├── database/
-│   ├── schema.sql          table creation (exported from Prisma migration)
+│   ├── schema.sql          table creation (hand-written, source of truth)
 │   └── seed.sql            sample data + test users
-├── backend/                Node.js + Express + TypeScript + Prisma
+├── backend/                Node.js + Express + TypeScript + pg
 │   ├── package.json  tsconfig.json  .env.example
-│   ├── prisma/schema.prisma
+│   ├── scripts/run-sql.mjs   runs database/*.sql (npm run db:setup)
 │   ├── src/
 │   │   ├── config/         env variables, constants (slot length = 30 min)
-│   │   ├── lib/            Prisma client
+│   │   ├── lib/            PostgreSQL pool (pg)
 │   │   ├── middlewares/    auth (JWT), roles, validation, error handler
 │   │   ├── utils/          dates, errors
 │   │   └── modules/        one folder per feature: routes / controller / service / schemas
