@@ -5,7 +5,7 @@
 |------|------|-------|
 | Database | **Neon Postgres** (project `proud-morning-47347060`, branch `production`, region aws-us-east-2) | declared in `neon.ts`, provisioned with `neon deploy` |
 | File storage | **Neon Object Storage**, private bucket `uploads` | doctor photos |
-| API (Express) | **Vercel**, project `medislot-api`, Root Directory `backend` | zero-config Express: `backend/src/index.ts` default-exports the app; runs as one Vercel Function (Fluid compute); region `cle1` (Cleveland, next to Neon us-east-2) |
+| API (Express) | **Vercel**, project `medislot-api` (address https://medislot-api-seven.vercel.app), Root Directory `backend` | zero-config Express: `backend/src/index.ts` default-exports the app; runs as one Vercel Function (Fluid compute); region `cle1` (Cleveland, next to Neon us-east-2) |
 | Frontend (Angular) | **Vercel**, project `medislot`, Root Directory `frontend` | static build `dist/frontend/browser`; `/api/*` is rewritten to the API project (same origin, no CORS issue); SPA fallback to `index.html` |
 
 Why: one platform for both parts (simple to explain and to share), Git-based deploys and previews, Neon branches with the database.

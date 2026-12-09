@@ -19,6 +19,11 @@ export function createApp() {
   app.use(cors({ origin: env.CORS_ORIGIN.split(',').map((o) => o.trim()) }));
   app.use(express.json({ limit: '100kb' }));
 
+  // Page d'accueil de l'API (adresse nue)
+  app.get('/', (_req, res) => {
+    res.json({ name: 'MediSlot API', status: 'ok', health: '/api/health', centres: '/api/centres' });
+  });
+
   // Santé du serveur et de la base (utile pour l'hébergeur)
   app.get('/api/health', async (_req, res) => {
     await pool.query('SELECT 1');
