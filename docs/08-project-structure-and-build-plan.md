@@ -17,7 +17,7 @@ medi-slot/
 │   │   ├── lib/            PostgreSQL pool (pg)
 │   │   ├── middlewares/    auth (JWT), roles, validation, error handler
 │   │   ├── utils/          dates, errors
-│   │   └── modules/        one folder per feature: routes / controller / service / schemas
+│   │   └── modules/        one folder per feature: *.routes.ts (HTTP + validation) and *.service.ts (rules + SQL)
 │   │       ├── auth  centres  specialites  medecins  horaires  absences
 │   │       ├── rendez-vous  creneaux (free-slot calculation)
 │   │       └── medecin-space (/medecin/me/*)  admin (/admin/*)
@@ -57,3 +57,4 @@ Empty folders hold a `.gitkeep` until real files are added. Dependencies are not
 ## History
 - 2026-12-09 – Structure and order agreed.
 - 2026-12-09 – Folder structure created in D:\medi-slot; Angular app generated with the CLI.
+- 2026-12-09 – Step 2 done: modules use 2 files (routes + service); validation with zod; tests run on a separate database (`backend/.env.test`, name must contain "test").
