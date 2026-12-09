@@ -1,0 +1,71 @@
+<div class="page dash">
+  <header class="head">
+    <span class="eyebrow">{{ today() }}</span>
+    <h1 class="display head__title">Bonjour, Dr {{ nom() }}</h1>
+  </header>
+
+  @if (data.isLoading() && !data.hasValue()) {
+    <div class="skeleton hero-skeleton"></div>
+  } @else if (data.error()) {
+    <div class="alert alert--danger" role="alert"><ms-icon name="warning" />Impossible de charger votre journée.
+      <button type="button" class="btn btn--sm btn--light" (click)="data.reload()">Réessayer</button></div>
+  } @else if (data.value(); as d) {
+    <div class="top">
+      @if (prochain(); as p) {
+        <section class="hero" aria-label="Prochain patient">
+          <span class="hero__ring" aria-hidden="true"></span>
+          <span class="hero__label"><span class="dot"></span>Prochain patient · {{ prochainQuand() }}</span>
+          <div class="hero__time">
+            <span>{{ time(p.debut) }}</span>
+            <small>30 min</small>
+          </div>
+          <div class="hero__patient">
+            <strong>{{ p.patient.nom }}</strong>
+            @if (p.motif) { <span>« {{ p.motif }} »</span> }
+            @if (p.patient.telephone) { <span class="tel">{{ p.patient.telephone }}</span> }
+          </div>
+        </section>
+      } @else {
+        <section class="hero hero--empty">
+          <span class="hero__label">Prochain patient</span>
+          <strong class="hero__none">Aucun rendez-vous à venir</strong>
+        </section>
+      }
+
+      <div class="stats">
+        <div class="stat"><span>{{ d.stats.total }}</span>RDV aujourd’hui</div>
+        <div class="stat"><span>{{ d.stats.termines }}</span>Terminés</div>
+        <div class="stat stat--amber"><span>{{ d.stats.creneauxLibres }}</span>Créneaux libres</div>
+      </div>
+    </div>
+
+    @if (absenceText()) {
+      <div class="alert alert--warning"><ms-icon name="off" />{{ absenceText() }}</div>
+    }
+
+    <section class="day" aria-labelledby="day-title">
+      <div class="section-head">
+        <h2 id="day-title" class="title">Ma journée</h2>
+        <a routerLink="/medecin/agenda" class="link">Agenda complet</a>
+      </div>
+      @if (d.rendezVous.length) {
+        <ol class="timeline">
+          @for (r of d.rendezVous; track r.id) {
+            <li [class.done]="r.statut !== 'CONFIRME'" [class.current]="isNext(r)">
+              <ms-rdv-item [rdv]="r" [highlight]="isNext(r)" (changed)="onChanged($event)" />
+            </li>
+          }
+        </ol>
+      } @else {
+        <ms-empty-state icon="calendar" title="Aucun rendez-vous aujourd’hui" text="Vos patients réservent sur vos créneaux libres.">
+          <a class="btn btn--light btn--sm" routerLink="/medecin/agenda">Voir les prochains jours</a>
+        </ms-empty-state>
+      }
+    </section>
+
+    <a routerLink="/medecin/absences" class="absence-cta">
+      <span><strong>Absent bientôt ?</strong>Déclarez une absence : vos créneaux seront bloqués.</span>
+      <span class="absence-cta__go"><ms-icon name="arrow" [size]="18" /></span>
+    </a>
+  }
+</div>

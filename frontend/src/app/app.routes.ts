@@ -1,8 +1,33 @@
 import type { Routes } from '@angular/router';
 import { bookingStepGuard, guestGuard, roleGuard } from './core/guards/auth.guard';
 import { PatientLayout } from './layouts/patient-layout/patient-layout';
+import { ProLayout } from './layouts/pro-layout/pro-layout';
 
 export const routes: Routes = [
+  // ---------- Espace médecin ----------
+  {
+    path: 'medecin',
+    component: ProLayout,
+    canActivate: [roleGuard('MEDECIN')],
+    children: [
+      { path: '', title: 'Aujourd’hui – MediSlot', loadComponent: () => import('./features/medecin/dashboard/dashboard').then((m) => m.MedecinDashboard) },
+      { path: 'agenda', title: 'Agenda – MediSlot', loadComponent: () => import('./features/medecin/agenda/agenda').then((m) => m.MedecinAgenda) },
+      { path: 'horaires', title: 'Mes horaires – MediSlot', loadComponent: () => import('./features/medecin/horaires/horaires').then((m) => m.MedecinHoraires) },
+      { path: 'absences', title: 'Mes absences – MediSlot', loadComponent: () => import('./features/medecin/absences/absences').then((m) => m.MedecinAbsences) },
+    ],
+  },
+
+  // ---------- Espace admin (étape 6) ----------
+  {
+    path: 'admin',
+    component: ProLayout,
+    canActivate: [roleGuard('ADMIN')],
+    children: [
+      { path: '', title: 'Administration – MediSlot', data: { title: 'Administration' }, loadComponent: () => import('./features/public/placeholder/placeholder').then((m) => m.Placeholder) },
+    ],
+  },
+
+  // ---------- Patients et visiteurs ----------
   {
     path: '',
     component: PatientLayout,
@@ -24,10 +49,6 @@ export const routes: Routes = [
       },
 
       { path: 'mes-rendez-vous', title: 'Mes rendez-vous – MediSlot', canActivate: [roleGuard('PATIENT')], loadComponent: () => import('./features/patient/mes-rendez-vous/mes-rendez-vous').then((m) => m.MesRendezVous) },
-
-      // Espaces médecin et admin : construits aux étapes 5 et 6
-      { path: 'medecin', title: 'Espace médecin – MediSlot', canActivate: [roleGuard('MEDECIN')], data: { title: 'Espace médecin' }, loadComponent: () => import('./features/public/placeholder/placeholder').then((m) => m.Placeholder) },
-      { path: 'admin', title: 'Administration – MediSlot', canActivate: [roleGuard('ADMIN')], data: { title: 'Administration' }, loadComponent: () => import('./features/public/placeholder/placeholder').then((m) => m.Placeholder) },
 
       { path: '**', title: 'Page introuvable – MediSlot', loadComponent: () => import('./features/public/not-found/not-found').then((m) => m.NotFound) },
     ],

@@ -1,0 +1,28 @@
+<div class="shell">
+  <aside class="side" aria-label="Menu">
+    <a routerLink="/" class="logo">
+      <span class="logo__mark" aria-hidden="true"><span></span><span></span></span>
+      medislot
+      <span class="role">{{ roleLabel() }}</span>
+    </a>
+    <nav class="side__nav">
+      @for (item of menu(); track item.link) {
+        <a [routerLink]="item.link" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: !!item.exact }"
+           ariaCurrentWhenActive="page">
+          <ms-icon [name]="item.icon" />{{ item.label }}
+        </a>
+      }
+    </nav>
+    <div class="side__user">
+      <span class="avatar">{{ auth.initials() }}</span>
+      <span class="who"><strong>{{ auth.user()?.nom }}</strong><span>{{ sub() }}</span></span>
+      <button type="button" class="logout" (click)="auth.logout()" aria-label="Se déconnecter"><ms-icon name="logout" /></button>
+    </div>
+  </aside>
+
+  <main id="contenu" class="content">
+    <router-outlet />
+  </main>
+</div>
+
+<ms-tab-bar class="tabs" [role]="auth.role()" />

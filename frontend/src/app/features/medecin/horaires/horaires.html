@@ -1,0 +1,61 @@
+<div class="page horaires">
+  <header class="head">
+    <h1 class="display head__title">Mes horaires</h1>
+    <p class="muted">{{ heuresParSemaine() }} h de consultation par semaine · créneaux de 30 min générés automatiquement.</p>
+  </header>
+
+  <div class="layout">
+    <section class="week" aria-label="Semaine type">
+      @if (horaires.isLoading()) {
+        @for (i of [1, 2, 3, 4]; track i) { <div class="skeleton day-skeleton"></div> }
+      } @else {
+        @for (d of semaine(); track d.jour) {
+          <div class="day" [class.day--off]="!d.plages.length">
+            <span class="day__name">{{ d.label }}</span>
+            <div class="day__ranges">
+              @for (p of d.plages; track p.id) {
+                <span class="range">
+                  {{ p.heureDebut }} – {{ p.heureFin }}
+                  <button type="button" (click)="remove(p)" [attr.aria-label]="'Supprimer ' + d.label + ' ' + p.heureDebut + '–' + p.heureFin">
+                    <ms-icon name="close" [size]="14" [stroke]="2.6" />
+                  </button>
+                </span>
+              } @empty {
+                <span class="off">Repos</span>
+              }
+            </div>
+          </div>
+        }
+      }
+    </section>
+
+    <form class="card add" (ngSubmit)="add()">
+      <h2>Ajouter une plage</h2>
+      @if (error()) {
+        <div class="alert alert--danger" role="alert"><ms-icon name="warning" />{{ error() }}</div>
+      }
+      <div class="field">
+        <label for="jour">Jour</label>
+        <select id="jour" name="jour" class="input" [ngModel]="jour()" (ngModelChange)="jour.set(+$event)">
+          @for (j of jours; track j; let i = $index) {
+            <option [value]="i + 1">{{ j }}</option>
+          }
+        </select>
+      </div>
+      <div class="times">
+        <div class="field">
+          <label for="debut">Début</label>
+          <input id="debut" name="debut" type="time" step="1800" class="input" [ngModel]="debut()" (ngModelChange)="debut.set($event)" required>
+        </div>
+        <div class="field">
+          <label for="fin">Fin</label>
+          <input id="fin" name="fin" type="time" step="1800" class="input" [ngModel]="fin()" (ngModelChange)="fin.set($event)" required>
+        </div>
+      </div>
+      <button type="submit" class="btn btn--dark btn--block" [disabled]="saving()">
+        <ms-icon name="plus" [size]="18" />{{ saving() ? 'Ajout…' : 'Ajouter' }}
+      </button>
+      <p class="note"><ms-icon name="info" [size]="16" />Les rendez-vous déjà pris ne sont pas modifiés. Pour une absence ponctuelle, utilisez « Mes absences ».</p>
+    </form>
+  </div>
+</div>
