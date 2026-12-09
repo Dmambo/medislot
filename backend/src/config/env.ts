@@ -12,6 +12,8 @@ const envSchema = z.object({
   JWT_EXPIRES_IN: z.string().default('7d'),
   CORS_ORIGIN: z.string().default('http://localhost:4200'),
   APP_TIMEZONE: z.string().default('Africa/Conakry'),
+  /** Bucket Neon Object Storage déclaré dans neon.ts */
+  STORAGE_BUCKET: z.string().default('uploads'),
 });
 
 const parsed = envSchema.safeParse(process.env);

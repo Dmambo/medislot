@@ -1,5 +1,6 @@
 export const environment = {
   production: true,
-  apiUrl: 'https://YOUR-API.onrender.com/api',
+  // Sur Vercel, /api est redirigé vers le projet API (voir frontend/vercel.json)
+  apiUrl: '/api',
   timeZone: 'Africa/Conakry',
 };

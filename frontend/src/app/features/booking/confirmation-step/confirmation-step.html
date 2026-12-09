@@ -18,7 +18,7 @@
     <div class="layout">
       <section class="ticket" aria-label="Récapitulatif">
         <div class="ticket__doc">
-          <span class="ticket__avatar">{{ initials() }}</span>
+          <ms-avatar class="ticket__avatar" [medecinId]="booking.medecin()!.id" [nom]="booking.medecin()!.nom" [photoVersion]="booking.medecin()?.photoVersion" />
           <span>
             <strong>{{ booking.medecin()?.nom }}</strong>
             <span>{{ booking.specialite()?.nom }}</span>

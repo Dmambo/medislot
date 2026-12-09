@@ -17,7 +17,7 @@
         <button type="button" class="doc" role="radio" [class.selected]="m.id === booking.medecin()?.id"
                 [attr.aria-checked]="m.id === booking.medecin()?.id" (click)="booking.setMedecin(m)">
           <span class="doc__head">
-            <span class="doc__avatar">{{ initials(m) }}</span>
+            <ms-avatar class="doc__avatar" [medecinId]="m.id" [nom]="m.nom" [photoVersion]="m.photoVersion" />
             <span class="doc__who">
               <strong>{{ m.nom }}</strong>
               <span>{{ m.specialite.nom }} · {{ m.centre.nom }}</span>

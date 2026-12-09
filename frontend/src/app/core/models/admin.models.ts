@@ -24,6 +24,7 @@ export interface MedecinAdmin {
   specialite: { id: number; nom: string };
   centre: { id: number; nom: string };
   compte: { id: number; email: string; telephone: string | null } | null;
+  photoVersion: string | null;
   nbRendezVousAVenir: number;
   absenceEnCours: Absence | null;
 }

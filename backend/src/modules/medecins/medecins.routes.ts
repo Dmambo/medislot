@@ -3,6 +3,7 @@ import { z } from 'zod';
 import { dateString, idParam, optionalId } from '../../utils/validation';
 import { getDaySlots } from '../creneaux/creneaux.service';
 import { getMedecin, listMedecinsAvecDispo } from './medecins.service';
+import { photoUrl } from './photos.service';
 
 export const medecinsRouter = Router();
 
@@ -24,4 +25,12 @@ medecinsRouter.get('/:id/creneaux', async (req, res) => {
   const { date } = z.object({ date: dateString }).parse(req.query);
   await getMedecin(id); // 404 si le médecin n'existe pas
   res.json(await getDaySlots(id, date));
+});
+
+// GET /api/medecins/:id/photo  → redirection vers un lien temporaire (Neon Object Storage)
+medecinsRouter.get('/:id/photo', async (req, res) => {
+  const { id } = idParam.parse(req.params);
+  const url = await photoUrl(id);
+  res.set('Cache-Control', 'public, max-age=300');
+  res.redirect(302, url);
 });

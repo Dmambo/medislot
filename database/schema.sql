@@ -77,6 +77,7 @@ CREATE TABLE medecins (
   nom            VARCHAR(150) NOT NULL,
   specialite_id  INTEGER      NOT NULL REFERENCES specialites(id) ON DELETE RESTRICT,
   centre_id      INTEGER      NOT NULL REFERENCES centres(id)     ON DELETE RESTRICT,
+  photo_key      VARCHAR(255),                -- clé de la photo dans Neon Object Storage (optionnelle)
   created_at     TIMESTAMPTZ  NOT NULL DEFAULT now(),
   updated_at     TIMESTAMPTZ  NOT NULL DEFAULT now()
 );

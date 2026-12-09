@@ -1,8 +1,16 @@
+import { attachDatabasePool } from '@vercel/functions';
 import { Pool, type PoolClient, type QueryResultRow } from 'pg';
 import { env } from '../config/env';
 
-/** Pool de connexions PostgreSQL partagé par toute l'application. */
-export const pool = new Pool({ connectionString: env.DATABASE_URL, max: 10 });
+/**
+ * Pool de connexions PostgreSQL partagé par toute l'application.
+ * En production, DATABASE_URL est l'URL "pooled" de Neon (hôte en -pooler).
+ * Les scripts SQL (schéma) utilisent DATABASE_URL_UNPOOLED : voir scripts/run-sql.mjs.
+ */
+export const pool = new Pool({ connectionString: env.DATABASE_URL, max: 10, idleTimeoutMillis: 5_000 });
+
+// Sur Vercel (Fluid compute) : laisse la fonction fermer proprement les connexions inactives.
+if (process.env.VERCEL) attachDatabasePool(pool);
 
 /** Exécute une requête paramétrée ($1, $2…) et renvoie les lignes. */
 export async function query<T extends QueryResultRow>(text: string, params: unknown[] = []): Promise<T[]> {

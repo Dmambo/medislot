@@ -15,9 +15,15 @@
     "test": "jest --runInBand",
     "db:schema": "node --env-file=.env scripts/run-sql.mjs ../database/schema.sql",
     "db:seed": "node --env-file=.env scripts/run-sql.mjs ../database/seed.sql",
-    "db:setup": "node --env-file=.env scripts/run-sql.mjs ../database/schema.sql ../database/seed.sql"
+    "db:setup": "node --env-file=.env scripts/run-sql.mjs ../database/schema.sql ../database/seed.sql",
+    "db:setup:neon": "node --env-file=../.env.local scripts/run-sql.mjs ../database/schema.sql ../database/seed.sql",
+    "dev:neon": "tsx watch --env-file=.env --env-file=../.env.local src/server.ts",
+    "verify:neon": "node --env-file=../.env.local scripts/verify-neon.mjs"
   },
   "dependencies": {
+    "@aws-sdk/client-s3": "^3.1188.0",
+    "@aws-sdk/s3-request-presigner": "^3.1188.0",
+    "@vercel/functions": "^3.12.2",
     "bcryptjs": "^3.0.3",
     "cors": "^2.8.6",
     "express": "^5.3.0",
@@ -32,11 +38,17 @@
     "@types/jsonwebtoken": "^9.0.10",
     "@types/node": "^24.0.0",
     "@types/pg": "^8.23.1",
+    "@types/s3rver": "^3.7.4",
     "@types/supertest": "^7.2.1",
     "jest": "^30.5.2",
+    "s3rver": "^3.7.1",
     "supertest": "^7.3.2",
     "ts-jest": "^29.4.15",
     "tsx": "^4.23.15",
     "typescript": "~5.9.3"
+  },
+  "overrides": {
+    "@aws-sdk/credential-provider-http": "3.972.90",
+    "@aws-sdk/credential-provider-node": "3.972.101"
   }
 }

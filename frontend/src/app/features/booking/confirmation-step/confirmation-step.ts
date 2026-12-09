@@ -8,6 +8,7 @@ import { BookingStateService } from '../../../core/services/booking-state.servic
 import { RendezVousService } from '../../../core/services/rendez-vous.service';
 import { apiErrorCode, apiErrorMessage } from '../../../core/utils/api-error';
 import { capitalize, formatInstant, formatTime } from '../../../core/utils/dates';
+import { Avatar } from '../../../shared/components/avatar/avatar';
 import { Icon } from '../../../shared/components/icon/icon';
 import { StepHeader } from '../../../shared/components/step-header/step-header';
 
@@ -18,7 +19,7 @@ const SLOT_ERRORS = ['SLOT_TAKEN', 'SLOT_UNAVAILABLE', 'DOCTOR_ABSENT', 'SLOT_IN
 @Component({
   selector: 'ms-confirmation-step',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [StepHeader, Icon, RouterLink, FormsModule],
+  imports: [StepHeader, Icon, RouterLink, FormsModule, Avatar],
   templateUrl: './confirmation-step.html',
   styleUrls: ['../booking.scss', './confirmation-step.scss'],
 })
@@ -42,14 +43,6 @@ export class ConfirmationStep {
     };
   });
 
-  protected readonly initials = computed(() =>
-    (this.booking.medecin()?.nom ?? '')
-      .replace(/^Dr\.?\s+/i, '')
-      .split(' ')
-      .slice(0, 2)
-      .map((p) => p[0])
-      .join(''),
-  );
 
   protected readonly confirmedText = computed(() => {
     const r = this.confirmed();

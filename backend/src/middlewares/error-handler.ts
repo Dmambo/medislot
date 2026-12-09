@@ -35,6 +35,12 @@ export function errorHandler(err: unknown, _req: Request, res: Response, _next: 
     return;
   }
 
+  // Fichier ou corps de requête trop gros
+  if (typeof err === 'object' && err !== null && (err as { type?: string }).type === 'entity.too.large') {
+    res.status(413).json({ code: 'FILE_TOO_LARGE', message: 'Fichier trop volumineux (2 Mo maximum).' });
+    return;
+  }
+
   // Erreur JSON mal formée envoyée par le client
   if (err instanceof SyntaxError && 'body' in err) {
     res.status(400).json({ code: 'INVALID_JSON', message: 'Le corps de la requête n’est pas un JSON valide.' });
