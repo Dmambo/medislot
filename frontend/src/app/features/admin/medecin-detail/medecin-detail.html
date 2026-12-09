@@ -9,7 +9,16 @@
     </ms-empty-state>
   } @else if (medecin.value(); as m) {
     <section class="profile">
-      <span class="profile__avatar">{{ initials(m.nom) }}</span>
+      <div class="photo">
+        <ms-avatar class="profile__avatar" [medecinId]="m.id" [nom]="m.nom" [photoVersion]="m.photoVersion" />
+        <label class="photo__btn" [class.busy]="uploading()">
+          <input type="file" accept="image/jpeg,image/png,image/webp" (change)="onPhoto($event)" [disabled]="uploading()">
+          {{ uploading() ? 'Envoi…' : (m.photoVersion ? 'Changer' : 'Ajouter une photo') }}
+        </label>
+        @if (m.photoVersion && !uploading()) {
+          <button type="button" class="photo__remove" (click)="removePhoto()">Retirer</button>
+        }
+      </div>
       <div class="profile__body">
         <h1>{{ m.nom }}</h1>
         <span>{{ m.specialite.nom }} · {{ m.centre.nom }}</span>

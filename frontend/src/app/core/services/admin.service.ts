@@ -54,6 +54,14 @@ export class AdminService {
     return this.http.delete<void>(`${this.api}/medecins/${id}`);
   }
 
+  /** Envoie l'image brute (JPEG, PNG ou WebP, 2 Mo max) vers Neon Object Storage via l'API. */
+  envoyerPhoto(id: number, file: File) {
+    return this.http.put<MedecinAdmin>(`${this.api}/medecins/${id}/photo`, file, { headers: { 'Content-Type': file.type } });
+  }
+  supprimerPhoto(id: number) {
+    return this.http.delete<MedecinAdmin>(`${this.api}/medecins/${id}/photo`);
+  }
+
   annulerRendezVous(id: number, motif: string) {
     return this.http.patch<RendezVous>(`${this.api}/rendez-vous/${id}/annuler`, { motif });
   }

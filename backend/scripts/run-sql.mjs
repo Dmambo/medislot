@@ -1,11 +1,13 @@
 // Exécute un ou plusieurs fichiers SQL sur la base DATABASE_URL.
 // Usage : node --env-file=.env scripts/run-sql.mjs ../database/schema.sql ../database/seed.sql
+// Avec Neon, on utilise la connexion DIRECTE (DATABASE_URL_UNPOOLED) pour les scripts de schéma,
+// et la connexion "pooled" (DATABASE_URL) pour l'application.
 import { readFile } from 'node:fs/promises';
 import path from 'node:path';
 import pg from 'pg';
 
 const files = process.argv.slice(2);
-const url = process.env.DATABASE_URL;
+const url = process.env.DATABASE_URL_UNPOOLED || process.env.DATABASE_URL;
 
 if (!url) {
   console.error('✗ DATABASE_URL manquant. Copiez backend/.env.example vers backend/.env et remplissez-le.');

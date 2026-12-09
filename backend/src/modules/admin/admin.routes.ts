@@ -1,4 +1,4 @@
-import { Router } from 'express';
+import express, { Router } from 'express';
 import { z } from 'zod';
 import { requireAuth, requireRole } from '../../middlewares/auth';
 import { dateString, idParam, optionalId } from '../../utils/validation';
@@ -6,6 +6,7 @@ import { cancelImpactedRendezVous, createAbsence, deleteAbsence, listAbsences } 
 import { createHoraire, deleteHoraire, listHoraires, updateHoraire } from '../horaires/horaires.service';
 import { absenceSchema, horaireSchema } from '../medecin-space/medecin-space.routes';
 import { listRendezVousOfMedecin } from '../medecin-space/medecin-space.service';
+import { PHOTO_MAX_BYTES, PHOTO_TYPES, removePhoto, savePhoto } from '../medecins/photos.service';
 import { addDays, todayLocal } from '../../utils/dates';
 import {
   cancelByAdmin,
@@ -95,6 +96,22 @@ adminRouter.put('/medecins/:id', async (req, res) => {
 adminRouter.delete('/medecins/:id', async (req, res) => {
   await deleteMedecin(idParam.parse(req.params).id);
   res.status(204).end();
+});
+
+// Photo du médecin (Neon Object Storage) : envoyer l'image brute, Content-Type image/jpeg|png|webp
+adminRouter.put(
+  '/medecins/:id/photo',
+  express.raw({ type: Object.keys(PHOTO_TYPES), limit: PHOTO_MAX_BYTES }),
+  async (req, res) => {
+    const { id } = idParam.parse(req.params);
+    await savePhoto(id, req.body, req.headers['content-type']);
+    res.json(await getMedecinAdmin(id));
+  },
+);
+adminRouter.delete('/medecins/:id/photo', async (req, res) => {
+  const { id } = idParam.parse(req.params);
+  await removePhoto(id);
+  res.json(await getMedecinAdmin(id));
 });
 
 // Horaires, absences et rendez-vous d'un médecin (mêmes règles que dans l'espace médecin)

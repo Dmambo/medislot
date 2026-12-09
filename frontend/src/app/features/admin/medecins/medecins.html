@@ -29,7 +29,7 @@
     <div class="grid-cards">
       @for (m of medecins.value(); track m.id) {
         <a class="doc" [routerLink]="['/admin/medecins', m.id]">
-          <span class="doc__avatar">{{ initials(m.nom) }}</span>
+          <ms-avatar class="doc__avatar" [medecinId]="m.id" [nom]="m.nom" [photoVersion]="m.photoVersion" />
           <span class="doc__body">
             <strong>{{ m.nom }}</strong>
             <span>{{ m.specialite.nom }} · {{ m.centre.nom }}</span>

@@ -38,6 +38,7 @@ export interface Medecin {
   nom: string;
   specialite: { id: number; nom: string };
   centre: { id: number; nom: string };
+  photoVersion?: string | null;
   absenceEnCours?: Absence | null;
   prochainCreneau?: Creneau | null;
 }

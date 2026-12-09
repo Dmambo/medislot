@@ -1,6 +1,7 @@
 import bcrypt from 'bcryptjs';
 import { env } from '../../config/env';
 import { query, queryOne, withTransaction } from '../../lib/db';
+import { deleteObjectQuietly } from '../../lib/storage';
 import { todayLocal } from '../../utils/dates';
 import { AppError, isPgError, notFound, PG_UNIQUE_VIOLATION } from '../../utils/errors';
 import { findAbsenceOn } from '../creneaux/creneaux.service';
@@ -133,6 +134,7 @@ export interface MedecinAdmin {
   specialite: { id: number; nom: string };
   centre: { id: number; nom: string };
   compte: { id: number; email: string; telephone: string | null } | null;
+  photoVersion: string | null;
   nbRendezVousAVenir: number;
   absenceEnCours: Awaited<ReturnType<typeof findAbsenceOn>>;
 }
@@ -143,6 +145,7 @@ const MEDECIN_ADMIN_SELECT = `
          json_build_object('id', c.id, 'nom', c.nom) AS centre,
          CASE WHEN u.id IS NULL THEN NULL
               ELSE json_build_object('id', u.id, 'email', u.email, 'telephone', u.telephone) END AS compte,
+         NULLIF(split_part(split_part(m.photo_key, '/', 3), '.', 1), '') AS "photoVersion",
          (SELECT COUNT(*)::int FROM rendez_vous r WHERE r.medecin_id = m.id AND r.statut = 'CONFIRME' AND r.debut > now())
            AS "nbRendezVousAVenir"
   FROM medecins m
@@ -254,7 +257,8 @@ export async function deleteMedecin(id: number): Promise<void> {
   if (used && used.n > 0) {
     throw new AppError(409, 'IN_USE', `Ce médecin a ${used.n} rendez-vous dans l’historique : suppression impossible.`);
   }
-  await query('DELETE FROM medecins WHERE id = $1', [id]); // le compte est supprimé en cascade
+  const row = await queryOne<{ photo_key: string | null }>('DELETE FROM medecins WHERE id = $1 RETURNING photo_key', [id]);
+  await deleteObjectQuietly(row?.photo_key); // le compte est supprimé en cascade, la photo ici
 }
 
 /* =====================================================================

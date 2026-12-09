@@ -9,6 +9,7 @@ import { type Centre, MOTIF_ABSENCE_LABEL, type Specialite } from '../../../core
 import { AdminService } from '../../../core/services/admin.service';
 import { ToastService } from '../../../core/services/toast.service';
 import { apiErrorMessage } from '../../../core/utils/api-error';
+import { Avatar } from '../../../shared/components/avatar/avatar';
 import { EmptyState } from '../../../shared/components/empty-state/empty-state';
 import { Icon } from '../../../shared/components/icon/icon';
 
@@ -16,7 +17,7 @@ import { Icon } from '../../../shared/components/icon/icon';
 @Component({
   selector: 'ms-admin-medecins',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [ReactiveFormsModule, FormsModule, RouterLink, Icon, EmptyState],
+  imports: [ReactiveFormsModule, FormsModule, RouterLink, Icon, EmptyState, Avatar],
   templateUrl: './medecins.html',
   styleUrls: ['../admin.scss', './medecins.scss'],
 })
@@ -46,7 +47,6 @@ export class AdminMedecins {
   );
 
   protected readonly label = MOTIF_ABSENCE_LABEL;
-  protected initials = (nom: string) => nom.replace(/^Dr\.?\s+/i, '').split(' ').slice(0, 2).map((p) => p[0]).join('');
 
   // ----- Création -----
   private readonly dialog = viewChild.required<ElementRef<HTMLDialogElement>>('dialog');

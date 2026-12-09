@@ -8,6 +8,8 @@ export interface Medecin {
   nom: string;
   specialite: { id: number; nom: string };
   centre: { id: number; nom: string };
+  /** Identifiant de la version de la photo (null = pas de photo) */
+  photoVersion: string | null;
 }
 
 export interface MedecinAvecDispo extends Medecin {
@@ -18,7 +20,8 @@ export interface MedecinAvecDispo extends Medecin {
 const MEDECIN_SELECT = `
   SELECT m.id, m.nom,
          json_build_object('id', s.id, 'nom', s.nom) AS specialite,
-         json_build_object('id', c.id, 'nom', c.nom) AS centre
+         json_build_object('id', c.id, 'nom', c.nom) AS centre,
+         NULLIF(split_part(split_part(m.photo_key, '/', 3), '.', 1), '') AS "photoVersion"
   FROM medecins m
   JOIN specialites s ON s.id = m.specialite_id
   JOIN centres c     ON c.id = m.centre_id

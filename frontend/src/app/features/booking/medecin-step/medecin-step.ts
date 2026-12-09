@@ -5,6 +5,7 @@ import { environment } from '../../../../environments/environment';
 import { MOTIF_ABSENCE_LABEL, type Medecin } from '../../../core/models/models';
 import { BookingStateService } from '../../../core/services/booking-state.service';
 import { capitalize, formatDay, formatInstant, formatTime } from '../../../core/utils/dates';
+import { Avatar } from '../../../shared/components/avatar/avatar';
 import { EmptyState } from '../../../shared/components/empty-state/empty-state';
 import { Icon } from '../../../shared/components/icon/icon';
 import { StepHeader } from '../../../shared/components/step-header/step-header';
@@ -13,7 +14,7 @@ import { StepHeader } from '../../../shared/components/step-header/step-header';
 @Component({
   selector: 'ms-medecin-step',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [StepHeader, Icon, EmptyState, RouterLink],
+  imports: [StepHeader, Icon, EmptyState, RouterLink, Avatar],
   templateUrl: './medecin-step.html',
   styleUrls: ['../booking.scss', './medecin-step.scss'],
 })
@@ -27,14 +28,6 @@ export class MedecinStep {
     { defaultValue: [] },
   );
 
-  protected initials(m: Medecin): string {
-    return m.nom
-      .replace(/^Dr\.?\s+/i, '')
-      .split(' ')
-      .slice(0, 2)
-      .map((p) => p[0])
-      .join('');
-  }
 
   protected nextSlot(m: Medecin): string | null {
     const slot = m.prochainCreneau;

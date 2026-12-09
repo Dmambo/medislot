@@ -157,3 +157,50 @@
   flex-direction: column;
   gap: 12px;
 }
+
+.photo {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+}
+
+.photo__btn {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  min-height: 32px;
+  padding: 0 10px;
+  border-radius: 999px;
+  background: var(--ms-blue-soft);
+  color: #1a36d1;
+  font-size: 12px;
+  font-weight: 800;
+  cursor: pointer;
+
+  input {
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    cursor: pointer;
+  }
+
+  &:focus-within {
+    outline: 3px solid var(--ms-blue);
+    outline-offset: 2px;
+  }
+
+  &.busy {
+    opacity: 0.6;
+    cursor: wait;
+  }
+}
+
+.photo__remove {
+  border: none;
+  background: none;
+  color: var(--ms-danger-ink);
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+}
