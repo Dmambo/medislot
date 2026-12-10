@@ -30,7 +30,7 @@ Le médecin gère son agenda, ses horaires et ses absences. L'administration gè
 
 | | Adresse |
 |---|---|
-| **Application** | https://VOTRE-FRONTEND.vercel.app |
+| **Application** | https://medislot-one.vercel.app |
 | **API** | https://medislot-api-seven.vercel.app |
 | **État de l'API** | https://medislot-api-seven.vercel.app/api/health |
 
