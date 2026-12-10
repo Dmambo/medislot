@@ -20,4 +20,5 @@ to its **History** section.
 | 09 | [09-deployment.md](09-deployment.md) | Hosting: Neon + Vercel | Agreed |
 | 11 | [11-git-workflow.md](11-git-workflow.md) | Branches, commits, merging | Agreed |
 | 12 | [12-tests.md](12-tests.md) | Tests and CI | Agreed |
+| 13 | [13-crud-et-aide.md](13-crud-et-aide.md) | Full CRUD, reschedule, patients, profile, help | Agreed |
 | 10 | [10-open-questions.md](10-open-questions.md) | Things still to decide | Open |
