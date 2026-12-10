@@ -6,6 +6,8 @@
     </div>
   </header>
 
+  <ms-guide key="ADMIN" title="Votre espace administrateur" intro="Tout se gère depuis le menu. Chaque liste a des boutons « Ajouter », « Modifier » et « Supprimer »." [steps]="guideSteps" />
+
   @if (data.isLoading() && !data.hasValue()) {
     <div class="skeleton hero-skeleton"></div>
   } @else if (data.error()) {
@@ -36,7 +38,7 @@
         <a routerLink="/admin/centres" class="total"><strong>{{ d.totaux.centres }}</strong>Centres</a>
         <a routerLink="/admin/medecins" class="total"><strong>{{ d.totaux.medecins }}</strong>Médecins</a>
         <a routerLink="/admin/specialites" class="total"><strong>{{ d.totaux.specialites }}</strong>Spécialités</a>
-        <div class="total"><strong>{{ d.totaux.patients }}</strong>Patients</div>
+        <a routerLink="/admin/patients" class="total"><strong>{{ d.totaux.patients }}</strong>Patients</a>
       </div>
     </div>
 
@@ -67,6 +69,8 @@
           <a routerLink="/admin/medecins" [queryParams]="{ nouveau: 1 }" class="quick__item quick__item--blue"><ms-icon name="plus" />Médecin</a>
           <a routerLink="/admin/centres" [queryParams]="{ nouveau: 1 }" class="quick__item"><ms-icon name="plus" />Centre</a>
           <a routerLink="/admin/specialites" class="quick__item"><ms-icon name="plus" />Spécialité</a>
+          <a routerLink="/admin/patients" [queryParams]="{ nouveau: 1 }" class="quick__item"><ms-icon name="plus" />Patient</a>
+          <a routerLink="/admin/rendez-vous/nouveau" class="quick__item quick__item--blue"><ms-icon name="plus" />Rendez-vous</a>
         </div>
 
         <div class="side__head">

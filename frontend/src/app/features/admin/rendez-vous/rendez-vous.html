@@ -2,12 +2,23 @@
   <header class="admin-head">
     <div>
       <h1 class="display">Rendez-vous</h1>
-      <p class="muted">{{ total() }} rendez-vous{{ hasFilters() ? ' (filtrés)' : '' }}</p>
+      <p class="muted">{{ total() }} rendez-vous{{ hasFilters() ? ' (filtrés)' : '' }}. Utilisez les filtres pour retrouver un rendez-vous, puis « Déplacer » ou « Annuler ».</p>
     </div>
-    @if (hasFilters()) {
-      <button type="button" class="btn btn--light btn--sm" (click)="reset()">Effacer les filtres</button>
-    }
+    <div class="actions">
+      @if (hasFilters()) {
+        <button type="button" class="btn btn--light btn--sm" (click)="reset()">Effacer les filtres</button>
+      }
+      <a class="btn btn--blue btn--sm" routerLink="/admin/rendez-vous/nouveau"><ms-icon name="plus" [size]="18" />Nouveau rendez-vous</a>
+    </div>
   </header>
+
+  @if (patientId()) {
+    <div class="patient-filter">
+      <ms-icon name="user" [size]="16" />
+      Rendez-vous de <strong>{{ patient.value()?.nom ?? '…' }}</strong>
+      <button type="button" class="btn btn--xs btn--ghost" (click)="set(patientId, null)"><ms-icon name="close" [size]="14" />Voir tous les patients</button>
+    </div>
+  }
 
   <div class="filters" role="search">
     <input class="input" type="search" aria-label="Nom du patient" placeholder="Nom du patient" [ngModel]="q()" (ngModelChange)="set(q, $event)">
@@ -57,7 +68,10 @@
           @if (r.statut === 'ANNULE') { <span role="cell" class="c-note">{{ cancelNote(r) }}</span> }
           <span role="cell" class="c-actions">
             @if (canCancel(r)) {
-              <button type="button" class="btn btn--sm btn--danger" (click)="askCancel(r)">Annuler</button>
+              <span class="actions">
+                <button type="button" class="btn btn--xs btn--edit" (click)="move.open(r)"><ms-icon name="move" [size]="15" />Déplacer</button>
+                <button type="button" class="btn btn--xs btn--danger" (click)="askCancel(r)"><ms-icon name="close" [size]="15" />Annuler</button>
+              </span>
             }
           </span>
         </div>
@@ -91,3 +105,5 @@
     </div>
   }
 </dialog>
+
+<ms-move-dialog #move mode="admin" (moved)="result.reload()" />

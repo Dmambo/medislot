@@ -1,73 +1,22 @@
 <div class="page booking">
   <ms-step-header [step]="4" back="/reserver/medecin" />
   <h1 class="display booking__title">Choisissez<br>votre heure</h1>
+  <p class="booking__hint">Touchez un jour, puis une heure libre. Vous confirmerez à l’étape suivante.</p>
 
   <div class="summary">
     <a class="chip" routerLink="/reserver/medecin"><ms-icon name="user" [size]="16" />{{ booking.medecin()?.nom }}<ms-icon name="edit" [size]="14" /></a>
   </div>
 
-  <div class="days" role="tablist" aria-label="Jours">
-    @for (d of days; track d.date) {
-      <button type="button" role="tab" class="day" [class.selected]="d.date === date()"
-              [attr.aria-selected]="d.date === date()" (click)="selectDay(d.date)">
-        <span class="day__dow">{{ d.dow }}</span>
-        <span class="day__num">{{ d.num }}</span>
-        <span class="day__month">{{ d.month }}</span>
-      </button>
-    }
-  </div>
-
-  <section class="slots" aria-live="polite">
-    <div class="slots__head">
-      <h2>{{ dayTitle() }}</h2>
-      <span class="muted">Consultations de 30 min</span>
-    </div>
-
-    @if (journee.isLoading()) {
-      <div class="slot-grid">
-        @for (i of [1, 2, 3, 4, 5, 6]; track i) { <div class="skeleton slot-skeleton"></div> }
-      </div>
-    } @else if (journee.error()) {
-      <div class="alert alert--danger" role="alert"><ms-icon name="warning" />Impossible de charger les créneaux.</div>
-    } @else if (journee.value(); as j) {
-      @if (j.absence) {
-        <div class="alert alert--warning" role="status">
-          <ms-icon name="warning" />
-          <span><strong>{{ booking.medecin()?.nom }} n’est pas disponible ce jour</strong>{{ absenceText() }}</span>
-        </div>
-      } @else if (!j.travaille) {
-        <div class="alert alert--info" role="status"><ms-icon name="info" />Le médecin ne consulte pas ce jour-là.</div>
-      } @else if (j.creneaux.length === 0) {
-        <div class="alert alert--info" role="status"><ms-icon name="info" />Plus aucun créneau libre ce jour-là. Essayez un autre jour.</div>
-      } @else {
-        @if (matin().length) {
-          <h3 class="slots__period">Matin</h3>
-          <div class="slot-grid" role="radiogroup" aria-label="Créneaux du matin">
-            @for (c of matin(); track c.debut) {
-              <button type="button" class="slot" role="radio" [class.selected]="isSelected(c)"
-                      [attr.aria-checked]="isSelected(c)" (click)="select(c)">{{ c.heure }}</button>
-            }
-          </div>
-        }
-        @if (apresMidi().length) {
-          <h3 class="slots__period">Après-midi</h3>
-          <div class="slot-grid" role="radiogroup" aria-label="Créneaux de l’après-midi">
-            @for (c of apresMidi(); track c.debut) {
-              <button type="button" class="slot" role="radio" [class.selected]="isSelected(c)"
-                      [attr.aria-checked]="isSelected(c)" (click)="select(c)">{{ c.heure }}</button>
-            }
-          </div>
-        }
-        <p class="footnote"><ms-icon name="info" [size]="16" />Les créneaux déjà réservés ou passés ne sont pas affichés.</p>
-      }
-    }
-  </section>
+  @if (booking.medecin(); as m) {
+    <ms-slot-picker [medecinId]="m.id" [medecinNom]="m.nom" [initialDate]="m.prochainCreneau?.date ?? null"
+                    [selected]="booking.creneau()" (selectedChange)="select($event)" />
+  }
 
   <div class="sticky-cta">
     @if (cta(); as label) {
       <a class="btn btn--dark btn--block" routerLink="/reserver/confirmation">Continuer · {{ label }}</a>
     } @else {
-      <button type="button" class="btn btn--dark btn--block" disabled>Choisissez un créneau</button>
+      <button type="button" class="btn btn--dark btn--block" disabled>Choisissez d’abord une heure</button>
     }
   </div>
 </div>

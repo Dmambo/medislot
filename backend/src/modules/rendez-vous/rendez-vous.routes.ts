@@ -2,7 +2,7 @@ import { Router } from 'express';
 import { z } from 'zod';
 import { requireAuth, requireRole } from '../../middlewares/auth';
 import { idParam } from '../../utils/validation';
-import { bookRendezVous, cancelByPatient, listRendezVousOfPatient } from './rendez-vous.service';
+import { bookRendezVous, cancelByPatient, listRendezVousOfPatient, moveRendezVous } from './rendez-vous.service';
 
 export const rendezVousRouter = Router();
 
@@ -13,6 +13,10 @@ const bookSchema = z.object({
   medecinId: z.number().int().positive(),
   debut: z.iso.datetime({ offset: true }).transform((v) => new Date(v)),
   motif: z.string().max(500).optional(),
+});
+
+export const moveSchema = z.object({
+  debut: z.iso.datetime({ offset: true }).transform((v) => new Date(v)),
 });
 
 const cancelSchema = z.object({
@@ -35,4 +39,11 @@ rendezVousRouter.patch('/:id/annuler', async (req, res) => {
   const { id } = idParam.parse(req.params);
   const { motif } = cancelSchema.parse(req.body ?? {});
   res.json(await cancelByPatient(req.user!.id, id, motif));
+});
+
+// PATCH /api/rendez-vous/:id/deplacer   { debut }  → déplace son rendez-vous vers un autre créneau libre
+rendezVousRouter.patch('/:id/deplacer', async (req, res) => {
+  const { id } = idParam.parse(req.params);
+  const { debut } = moveSchema.parse(req.body);
+  res.json(await moveRendezVous(id, debut, req.user!.id));
 });

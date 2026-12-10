@@ -17,6 +17,11 @@ export class RendezVousService {
     return this.http.get<RendezVous[]>(`${this.api}/mes-rendez-vous`);
   }
 
+  /** Déplacer son rendez-vous vers un autre créneau libre du même médecin. */
+  deplacer(id: number, debut: string) {
+    return this.http.patch<RendezVous>(`${this.api}/${id}/deplacer`, { debut });
+  }
+
   annuler(id: number, motif?: string) {
     return this.http.patch<RendezVous>(`${this.api}/${id}/annuler`, { motif });
   }

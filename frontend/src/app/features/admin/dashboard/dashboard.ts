@@ -9,17 +9,25 @@ import { MedecinSpaceService } from '../../../core/services/medecin-space.servic
 import { ToastService } from '../../../core/services/toast.service';
 import { apiErrorMessage } from '../../../core/utils/api-error';
 import { capitalize, formatDay, formatInstant, formatTime } from '../../../core/utils/dates';
+import { Guide, type GuideStep } from '../../../shared/components/guide/guide';
 import { Icon } from '../../../shared/components/icon/icon';
 
 /** Admin – vue d'ensemble de la journée. */
 @Component({
   selector: 'ms-admin-dashboard',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [RouterLink, Icon],
+  imports: [RouterLink, Icon, Guide],
   templateUrl: './dashboard.html',
   styleUrls: ['../admin.scss', './dashboard.scss'],
 })
 export class AdminDashboard {
+  protected readonly guideSteps: GuideStep[] = [
+    { icon: 'building', title: 'Centres et spécialités', text: 'La base : où l’on consulte et pour quoi.', link: '/admin/centres', linkLabel: 'Gérer les centres' },
+    { icon: 'users', title: 'Médecins', text: 'Créez un médecin (avec son compte), puis réglez ses horaires et absences.', link: '/admin/medecins', linkLabel: 'Gérer les médecins' },
+    { icon: 'user', title: 'Patients', text: 'Ajoutez un patient qui appelle, corrigez ses coordonnées.', link: '/admin/patients', linkLabel: 'Gérer les patients' },
+    { icon: 'calendar', title: 'Rendez-vous', text: 'Réservez pour un patient, déplacez ou annulez un rendez-vous.', link: '/admin/rendez-vous', linkLabel: 'Voir les rendez-vous' },
+  ];
+
   private readonly medecinSpace = inject(MedecinSpaceService);
   private readonly toast = inject(ToastService);
   protected readonly data = httpResource<Dashboard>(() => `${environment.apiUrl}/admin/dashboard`);

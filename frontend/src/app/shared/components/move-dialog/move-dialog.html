@@ -1,0 +1,28 @@
+<dialog #dialog class="dialog" aria-labelledby="move-title" (close)="rdv.set(null)">
+  @if (rdv(); as r) {
+    <div class="dialog__head">
+      <h2 id="move-title">Déplacer le rendez-vous</h2>
+      <button type="button" class="close" (click)="close()" aria-label="Fermer"><ms-icon name="close" /></button>
+    </div>
+    <p class="muted">
+      @if (mode() === 'admin') { {{ r.patient.nom }} · }
+      {{ r.medecin.nom }} — actuellement le <strong>{{ currentLabel(r) }}</strong>.
+      Choisissez une nouvelle heure libre ci-dessous.
+    </p>
+
+    <ms-slot-picker [medecinId]="r.medecin.id" [medecinNom]="r.medecin.nom" [initialDate]="localDateOf(r.debut)"
+                    [compact]="true" [selected]="creneau()" (selectedChange)="creneau.set($event)" />
+
+    @if (error()) {
+      <div class="alert alert--danger" role="alert"><ms-icon name="warning" />{{ error() }}</div>
+    }
+    <div class="dialog__actions">
+      <button type="button" class="btn btn--light btn--sm" (click)="close()">Ne rien changer</button>
+      <button type="button" class="btn btn--dark btn--sm" [disabled]="!creneau() || saving()" (click)="confirm()">
+        @if (saving()) { Déplacement… }
+        @else if (creneau()) { <ms-icon name="check" [size]="16" />Déplacer au {{ newLabel() }} }
+        @else { Choisissez d’abord une heure }
+      </button>
+    </div>
+  }
+</dialog>

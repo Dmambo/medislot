@@ -205,6 +205,43 @@ svg {
   border-radius: var(--ms-radius-sm);
 }
 
+/* Petits boutons d'action avec un mot (Modifier, Supprimer, Déplacer…) */
+.btn--xs {
+  min-height: 38px;
+  padding: 0 12px;
+  gap: 6px;
+  font-size: 13px;
+  border-radius: 10px;
+}
+
+.btn--edit {
+  background: var(--ms-blue-soft);
+  color: #1a36d1;
+
+  &:hover {
+    color: #1a36d1;
+    box-shadow: inset 0 0 0 1px #c5cfff;
+  }
+}
+
+.btn--ghost {
+  background: transparent;
+  color: var(--ms-ink-soft);
+
+  &:hover {
+    color: var(--ms-ink);
+    background: var(--ms-bg);
+  }
+}
+
+/* Rangée de boutons d'action sous ou à côté d'un élément */
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
 /* ---------- Cartes ---------- */
 .card {
   background: var(--ms-surface);

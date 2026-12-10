@@ -1,7 +1,7 @@
 import { Router } from 'express';
 import { z } from 'zod';
 import { requireAuth } from '../../middlewares/auth';
-import { getProfile, login, registerPatient } from './auth.service';
+import { changePassword, getProfile, login, registerPatient, updateProfile } from './auth.service';
 
 export const authRouter = Router();
 
@@ -32,4 +32,27 @@ authRouter.post('/login', async (req, res) => {
 // GET /api/auth/me  → profil de l'utilisateur connecté
 authRouter.get('/me', requireAuth, async (req, res) => {
   res.json(await getProfile(req.user!.id));
+});
+
+const profileSchema = z.object({
+  nom: z.string().trim().min(2, 'Le nom doit contenir au moins 2 caractères.').max(150).optional(),
+  email: z.email('Adresse e-mail invalide.').max(255),
+  telephone: z.string().trim().max(30).optional(),
+});
+
+// PUT /api/auth/me  { nom?, email, telephone? }  → profil mis à jour
+authRouter.put('/me', requireAuth, async (req, res) => {
+  res.json(await updateProfile(req.user!.id, profileSchema.parse(req.body)));
+});
+
+// PUT /api/auth/me/mot-de-passe  { actuel, nouveau }  → 204
+authRouter.put('/me/mot-de-passe', requireAuth, async (req, res) => {
+  const { actuel, nouveau } = z
+    .object({
+      actuel: z.string().min(1, 'Mot de passe actuel obligatoire.'),
+      nouveau: z.string().min(8, 'Le nouveau mot de passe doit contenir au moins 8 caractères.').max(72),
+    })
+    .parse(req.body);
+  await changePassword(req.user!.id, actuel, nouveau);
+  res.status(204).end();
 });

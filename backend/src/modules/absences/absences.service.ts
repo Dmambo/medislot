@@ -95,6 +95,39 @@ export async function createAbsence(medecinId: number, input: AbsenceInput) {
   };
 }
 
+/**
+ * MODIFIER UNE ABSENCE (dates, motif, commentaire).
+ * Mêmes règles qu'à la création ; une absence déjà terminée ne se modifie plus (historique).
+ * Renvoie, comme à la création, les rendez-vous encore prévus sur la nouvelle période.
+ */
+export async function updateAbsence(medecinId: number, id: number, input: AbsenceInput) {
+  const current = await getOwnAbsence(medecinId, id);
+  if (current.dateFin < todayLocal()) {
+    throw new AppError(409, 'ABSENCE_PAST', 'Une absence passée ne peut plus être modifiée (historique).');
+  }
+  if (input.dateFin < input.dateDebut) {
+    throw new AppError(400, 'INVALID_RANGE', 'La date de fin doit être le même jour ou après la date de début.');
+  }
+  if (input.dateFin < todayLocal()) {
+    throw new AppError(400, 'ABSENCE_IN_PAST', 'Une absence ne peut pas être entièrement dans le passé.');
+  }
+  const overlap = await queryOne(
+    'SELECT 1 FROM absences WHERE medecin_id = $1 AND id <> $4 AND date_debut <= $3::date AND date_fin >= $2::date',
+    [medecinId, input.dateDebut, input.dateFin, id],
+  );
+  if (overlap) {
+    throw new AppError(409, 'ABSENCE_OVERLAP', 'Une autre absence est déjà déclarée sur une partie de cette période.');
+  }
+  await query(
+    'UPDATE absences SET date_debut = $3, date_fin = $4, motif = $5, commentaire = $6 WHERE id = $1 AND medecin_id = $2',
+    [id, medecinId, input.dateDebut, input.dateFin, input.motif, input.commentaire?.trim() || null],
+  );
+  return {
+    absence: await getOwnAbsence(medecinId, id),
+    rendezVousImpactes: await findImpactedRendezVous(medecinId, input.dateDebut, input.dateFin),
+  };
+}
+
 /** Annule d'un coup tous les rendez-vous confirmés pendant une absence. */
 export async function cancelImpactedRendezVous(
   medecinId: number,

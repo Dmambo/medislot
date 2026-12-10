@@ -19,12 +19,20 @@ export class MedecinSpaceService {
     return this.http.post<Horaire>(`${base}/horaires`, data);
   }
 
+  modifierHoraire(id: number, data: Omit<Horaire, 'id' | 'medecinId'>, base = this.api) {
+    return this.http.put<Horaire>(`${base}/horaires/${id}`, data);
+  }
+
   supprimerHoraire(id: number, base = this.api) {
     return this.http.delete<void>(`${base}/horaires/${id}`);
   }
 
   declarerAbsence(data: { dateDebut: string; dateFin: string; motif: MotifAbsence; commentaire?: string }, base = this.api) {
     return this.http.post<{ absence: AbsenceDetail; rendezVousImpactes: RendezVous[] }>(`${base}/absences`, data);
+  }
+
+  modifierAbsence(id: number, data: { dateDebut: string; dateFin: string; motif: MotifAbsence; commentaire?: string }, base = this.api) {
+    return this.http.put<{ absence: AbsenceDetail; rendezVousImpactes: RendezVous[] }>(`${base}/absences/${id}`, data);
   }
 
   annulerRdvDeLAbsence(absenceId: number, base = this.api) {

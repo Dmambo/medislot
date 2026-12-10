@@ -29,6 +29,16 @@ export interface MedecinAdmin {
   absenceEnCours: Absence | null;
 }
 
+export interface PatientAdmin {
+  id: number;
+  nom: string;
+  email: string;
+  telephone: string | null;
+  creeLe: string;
+  nbRendezVous: number;
+  prochainRendezVous: string | null;
+}
+
 export interface Page<T> {
   items: T[];
   total: number;

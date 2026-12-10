@@ -7,6 +7,7 @@ import { MOTIF_ABSENCE_LABEL, type RendezVous } from '../../../core/models/model
 import { AuthService } from '../../../core/services/auth.service';
 import { capitalize, formatDay, formatInstant, formatTime } from '../../../core/utils/dates';
 import { EmptyState } from '../../../shared/components/empty-state/empty-state';
+import { Guide, type GuideStep } from '../../../shared/components/guide/guide';
 import { Icon } from '../../../shared/components/icon/icon';
 import { RdvItem } from '../../../shared/components/rdv-item/rdv-item';
 
@@ -14,11 +15,18 @@ import { RdvItem } from '../../../shared/components/rdv-item/rdv-item';
 @Component({
   selector: 'ms-medecin-dashboard',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [RouterLink, Icon, RdvItem, EmptyState],
+  imports: [RouterLink, Icon, RdvItem, EmptyState, Guide],
   templateUrl: './dashboard.html',
   styleUrl: './dashboard.scss',
 })
 export class MedecinDashboard {
+  protected readonly guideSteps: GuideStep[] = [
+    { icon: 'home', title: 'Aujourd’hui', text: 'Vos patients du jour. Après chaque consultation, appuyez sur « Terminé » ou « Absent ».' },
+    { icon: 'calendar', title: 'Agenda', text: 'Vos rendez-vous des prochains jours, semaine par semaine.', link: '/medecin/agenda', linkLabel: 'Ouvrir l’agenda' },
+    { icon: 'clock', title: 'Horaires', text: 'Votre semaine type. Ajoutez, modifiez ou supprimez une plage.', link: '/medecin/horaires', linkLabel: 'Mes horaires' },
+    { icon: 'off', title: 'Absences', text: 'Congés ou maladie : déclarez-les pour bloquer les réservations.', link: '/medecin/absences', linkLabel: 'Mes absences' },
+  ];
+
   protected readonly auth = inject(AuthService);
   protected readonly data = httpResource<DashboardMedecin>(() => `${environment.apiUrl}/medecin/me/dashboard`);
 

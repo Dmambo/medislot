@@ -267,6 +267,7 @@ export async function deleteMedecin(id: number): Promise<void> {
 export interface RdvFilters {
   centreId?: number | undefined;
   medecinId?: number | undefined;
+  patientId?: number | undefined;
   statut?: StatutRdv | undefined;
   from?: string | undefined;
   to?: string | undefined;
@@ -282,10 +283,11 @@ export async function listRendezVousAdmin(f: RdvFilters) {
       AND ($3::statut_rdv IS NULL OR r.statut = $3)
       AND ($4::date IS NULL OR (r.debut AT TIME ZONE $7)::date >= $4)
       AND ($5::date IS NULL OR (r.debut AT TIME ZONE $7)::date <= $5)
-      AND ($6::text IS NULL OR u.nom ILIKE '%' || $6 || '%')`;
-  const params = [f.centreId ?? null, f.medecinId ?? null, f.statut ?? null, f.from ?? null, f.to ?? null, f.q?.trim() || null, env.APP_TIMEZONE];
+      AND ($6::text IS NULL OR u.nom ILIKE '%' || $6 || '%')
+      AND ($8::int IS NULL OR r.patient_id = $8)`;
+  const params = [f.centreId ?? null, f.medecinId ?? null, f.statut ?? null, f.from ?? null, f.to ?? null, f.q?.trim() || null, env.APP_TIMEZONE, f.patientId ?? null];
   const [items, total] = await Promise.all([
-    query<RendezVous>(`${RDV_SELECT} ${where} ORDER BY r.debut DESC LIMIT $8 OFFSET $9`, [
+    query<RendezVous>(`${RDV_SELECT} ${where} ORDER BY r.debut DESC LIMIT $9 OFFSET $10`, [
       ...params,
       f.pageSize,
       (f.page - 1) * f.pageSize,

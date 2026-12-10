@@ -1,6 +1,7 @@
 import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
-import { RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
+import { Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { AuthService } from '../../core/services/auth.service';
+import { GuideService } from '../../core/services/guide.service';
 import { Icon, type IconName } from '../../shared/components/icon/icon';
 import { TabBar } from '../../shared/components/tab-bar/tab-bar';
 
@@ -23,6 +24,7 @@ const MENUS: Record<'MEDECIN' | 'ADMIN', NavItem[]> = {
     { label: 'Centres', link: '/admin/centres', icon: 'building' },
     { label: 'Spécialités', link: '/admin/specialites', icon: 'cross' },
     { label: 'Médecins', link: '/admin/medecins', icon: 'users' },
+    { label: 'Patients', link: '/admin/patients', icon: 'user' },
     { label: 'Rendez-vous', link: '/admin/rendez-vous', icon: 'calendar' },
   ],
 };
@@ -37,8 +39,18 @@ const MENUS: Record<'MEDECIN' | 'ADMIN', NavItem[]> = {
 })
 export class ProLayout {
   protected readonly auth = inject(AuthService);
+  private readonly guide = inject(GuideService);
+  private readonly router = inject(Router);
   protected readonly menu = computed(() => MENUS[this.auth.role() === 'ADMIN' ? 'ADMIN' : 'MEDECIN']);
   protected readonly roleLabel = computed(() => (this.auth.role() === 'ADMIN' ? 'Admin' : 'Médecin'));
+  protected readonly base = computed(() => (this.auth.role() === 'ADMIN' ? '/admin' : '/medecin'));
+
+  /** « Aide » : rouvre le guide de première visite sur la page d'accueil de l'espace. */
+  protected help(): void {
+    this.guide.open(this.auth.role() === 'ADMIN' ? 'ADMIN' : 'MEDECIN');
+    void this.router.navigateByUrl(this.base()).then(() => window.scrollTo({ top: 0, behavior: 'smooth' }));
+  }
+
   protected readonly sub = computed(() => {
     const u = this.auth.user();
     return u?.medecin ? `${u.medecin.specialite} · ${u.medecin.centre}` : (u?.email ?? '');

@@ -13,10 +13,15 @@
     </nav>
 
     <div class="account">
+      @if (!inBooking()) {
+        <button type="button" class="help-btn" (click)="help()"><ms-icon name="help" [size]="18" />Aide</button>
+      }
       @if (auth.user(); as user) {
-        <span class="account__name">{{ user.nom }}</span>
-        <span class="avatar" aria-hidden="true">{{ auth.initials() }}</span>
-        <button type="button" class="icon-btn" (click)="auth.logout()" aria-label="Se déconnecter">
+        <a routerLink="/mon-profil" class="profile-link" aria-label="Mon profil">
+          <span class="account__name">{{ user.nom }}</span>
+          <span class="avatar" aria-hidden="true">{{ auth.initials() }}</span>
+        </a>
+        <button type="button" class="icon-btn" (click)="auth.logout()" aria-label="Se déconnecter" title="Se déconnecter">
           <ms-icon name="logout" />
         </button>
       } @else {

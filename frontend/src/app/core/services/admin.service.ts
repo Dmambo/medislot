@@ -1,7 +1,7 @@
 import { HttpClient } from '@angular/common/http';
 import { inject, Injectable } from '@angular/core';
 import { environment } from '../../../environments/environment';
-import type { MedecinAdmin } from '../models/admin.models';
+import type { MedecinAdmin, PatientAdmin } from '../models/admin.models';
 import type { Centre, RendezVous, Specialite } from '../models/models';
 
 export interface CentreForm {
@@ -14,6 +14,12 @@ export interface MedecinForm {
   nom: string;
   specialiteId: number;
   centreId: number;
+  email: string;
+  telephone?: string;
+}
+
+export interface PatientForm {
+  nom: string;
   email: string;
   telephone?: string;
 }
@@ -62,6 +68,24 @@ export class AdminService {
     return this.http.delete<MedecinAdmin>(`${this.api}/medecins/${id}/photo`);
   }
 
+  // ----- Patients -----
+  creerPatient(data: PatientForm & { motDePasse: string }) {
+    return this.http.post<PatientAdmin>(`${this.api}/patients`, data);
+  }
+  modifierPatient(id: number, data: PatientForm) {
+    return this.http.put<PatientAdmin>(`${this.api}/patients/${id}`, data);
+  }
+  supprimerPatient(id: number) {
+    return this.http.delete<void>(`${this.api}/patients/${id}`);
+  }
+
+  // ----- Rendez-vous -----
+  creerRendezVous(data: { patientId: number; medecinId: number; debut: string; motif?: string }) {
+    return this.http.post<RendezVous>(`${this.api}/rendez-vous`, data);
+  }
+  deplacerRendezVous(id: number, debut: string) {
+    return this.http.patch<RendezVous>(`${this.api}/rendez-vous/${id}/deplacer`, { debut });
+  }
   annulerRendezVous(id: number, motif: string) {
     return this.http.patch<RendezVous>(`${this.api}/rendez-vous/${id}/annuler`, { motif });
   }
