@@ -30,7 +30,7 @@
 
 .day {
   display: flex;
-  align-items: center;
+  align-items: flex-start;
   gap: 14px;
   min-height: 64px;
   padding: 10px 14px;
@@ -47,42 +47,45 @@
 .day__name {
   flex: none;
   width: 86px;
+  padding-top: 6px;
   font-weight: 800;
 }
 
 .day__ranges {
+  flex: 1;
+  min-width: 0;
   display: flex;
-  flex-wrap: wrap;
+  flex-direction: column;
   gap: 6px;
 }
 
 .range {
-  display: inline-flex;
+  display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  gap: 4px;
-  padding: 4px 4px 4px 12px;
+  justify-content: space-between;
+  gap: 6px 10px;
+}
+
+.range__time {
+  padding: 4px 12px;
   border-radius: 999px;
   background: var(--ms-blue-soft);
   color: #1a36d1;
   font-family: var(--ms-font-display);
   font-size: 15px;
   font-weight: 700;
+}
 
-  button {
-    width: 32px;
-    height: 32px;
-    border: none;
-    border-radius: 999px;
-    display: grid;
-    place-items: center;
-    background: transparent;
-    color: #1a36d1;
-    cursor: pointer;
+.range--editing .range__time {
+  background: var(--ms-amber);
+  color: var(--ms-ink);
+}
 
-    &:hover {
-      background: #fff;
-    }
-  }
+.form-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
 }
 
 .off {

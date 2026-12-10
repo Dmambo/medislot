@@ -1,7 +1,10 @@
 <div [class]="embedded() ? 'embedded' : 'page horaires'">
   <header class="head">
     @if (!embedded()) { <h1 class="display head__title">Mes horaires</h1> }
-    <p class="muted">{{ heuresParSemaine() }} h de consultation par semaine · créneaux de 30 min générés automatiquement.</p>
+    <p class="muted">
+      Votre semaine type : les patients peuvent réserver uniquement pendant ces plages (créneaux de 30 min).
+      {{ heuresParSemaine() }} h de consultation par semaine.
+    </p>
   </header>
 
   <div class="layout">
@@ -14,14 +17,19 @@
             <span class="day__name">{{ d.label }}</span>
             <div class="day__ranges">
               @for (p of d.plages; track p.id) {
-                <span class="range">
-                  {{ p.heureDebut }} – {{ p.heureFin }}
-                  <button type="button" (click)="remove(p)" [attr.aria-label]="'Supprimer ' + d.label + ' ' + p.heureDebut + '–' + p.heureFin">
-                    <ms-icon name="close" [size]="14" [stroke]="2.6" />
-                  </button>
-                </span>
+                <div class="range" [class.range--editing]="editing()?.id === p.id">
+                  <span class="range__time">{{ p.heureDebut }} – {{ p.heureFin }}</span>
+                  <span class="actions">
+                    <button type="button" class="btn btn--xs btn--edit" (click)="startEdit(p)"
+                            [attr.aria-label]="'Modifier ' + d.label + ' ' + p.heureDebut + '–' + p.heureFin">
+                      <ms-icon name="edit" [size]="15" />Modifier
+                    </button>
+                    <ms-confirm-button question="Supprimer cette plage ?" (confirmed)="remove(p)"
+                                       [ariaLabel]="'Supprimer ' + d.label + ' ' + p.heureDebut + '–' + p.heureFin" />
+                  </span>
+                </div>
               } @empty {
-                <span class="off">Repos</span>
+                <span class="off">Repos · pas de consultation</span>
               }
             </div>
           </div>
@@ -29,8 +37,12 @@
       }
     </section>
 
-    <form class="card add" (ngSubmit)="add()">
-      <h2>Ajouter une plage</h2>
+    <form #formEl class="card add" (ngSubmit)="submit()">
+      <h2>{{ editing() ? 'Modifier la plage' : 'Ajouter une plage' }}</h2>
+      <p class="muted">
+        @if (editing()) { Changez le jour ou les heures, puis enregistrez. }
+        @else { Choisissez un jour et des heures de début et de fin. }
+      </p>
       @if (error()) {
         <div class="alert alert--danger" role="alert"><ms-icon name="warning" />{{ error() }}</div>
       }
@@ -52,10 +64,19 @@
           <input id="fin" name="fin" type="time" step="1800" class="input" [ngModel]="fin()" (ngModelChange)="fin.set($event)" required>
         </div>
       </div>
-      <button type="submit" class="btn btn--dark btn--block" [disabled]="saving()">
-        <ms-icon name="plus" [size]="18" />{{ saving() ? 'Ajout…' : 'Ajouter' }}
-      </button>
-      <p class="note"><ms-icon name="info" [size]="16" />Les rendez-vous déjà pris ne sont pas modifiés. Pour une absence ponctuelle, utilisez « Mes absences ».</p>
+      <div class="form-actions">
+        <button type="submit" class="btn btn--dark btn--block" [disabled]="saving()">
+          @if (editing()) {
+            <ms-icon name="check" [size]="18" />{{ saving() ? 'Enregistrement…' : 'Enregistrer la modification' }}
+          } @else {
+            <ms-icon name="plus" [size]="18" />{{ saving() ? 'Ajout…' : 'Ajouter cette plage' }}
+          }
+        </button>
+        @if (editing()) {
+          <button type="button" class="btn btn--light btn--block" (click)="cancelEdit()">Annuler la modification</button>
+        }
+      </div>
+      <p class="note"><ms-icon name="info" [size]="16" />Les rendez-vous déjà pris ne sont pas modifiés. Pour un jour de congé ou de maladie, utilisez plutôt « Absences ».</p>
     </form>
   </div>
 </div>

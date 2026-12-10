@@ -1,5 +1,6 @@
 .head {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
   gap: 12px;
@@ -120,21 +121,8 @@
   color: var(--ms-danger-ink);
 }
 
-.rdv__cancel {
-  align-self: flex-start;
-  min-height: 44px;
-  margin: 4px 0 -10px;
-  padding: 0;
-  border: none;
-  background: none;
-  color: var(--ms-danger-ink);
-  font-size: 14px;
-  font-weight: 800;
-  cursor: pointer;
-
-  &:hover {
-    text-decoration: underline;
-  }
+.rdv__actions {
+  margin-top: 8px;
 }
 
 .rdv-skeleton {
@@ -183,4 +171,9 @@
     background: #b91c1c;
     color: #fff;
   }
+}
+
+.intro {
+  margin-top: -6px;
+  font-size: 15px;
 }

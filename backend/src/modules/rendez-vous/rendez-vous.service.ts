@@ -134,3 +134,53 @@ export async function cancelByPatient(patientId: number, rdvId: number, motif?: 
   );
   return getRendezVous(rdvId);
 }
+
+/**
+ * DÉPLACER UN RENDEZ-VOUS vers un autre créneau libre du même médecin.
+ * Mêmes vérifications qu'une réservation (horaires, absence, créneau libre, pas dans le passé).
+ * `patientId` : si renseigné, le rendez-vous doit appartenir à ce patient (cas du patient connecté).
+ */
+export async function moveRendezVous(rdvId: number, debut: Date, patientId?: number): Promise<RendezVous> {
+  const rdv = await queryOne<{ patient_id: number; medecin_id: number; statut: StatutRdv; debut: Date }>(
+    'SELECT patient_id, medecin_id, statut, debut FROM rendez_vous WHERE id = $1',
+    [rdvId],
+  );
+  if (!rdv || (patientId !== undefined && rdv.patient_id !== patientId)) throw notFound('Rendez-vous');
+  if (rdv.statut !== 'CONFIRME') {
+    throw new AppError(409, 'NOT_MOVABLE', 'Seul un rendez-vous confirmé peut être déplacé.');
+  }
+  if (rdv.debut.getTime() <= Date.now()) {
+    throw new AppError(409, 'ALREADY_STARTED', 'Un rendez-vous passé ou commencé ne peut plus être déplacé.');
+  }
+  if (debut.getTime() === rdv.debut.getTime()) {
+    throw new AppError(400, 'SAME_SLOT', 'Choisissez un créneau différent de l’actuel.');
+  }
+  if (debut.getTime() <= Date.now()) {
+    throw new AppError(400, 'SLOT_IN_PAST', 'Ce créneau est déjà passé.');
+  }
+  const date = toLocalDateString(debut);
+  if (date > addDays(todayLocal(), MAX_BOOKING_DAYS_AHEAD)) {
+    throw new AppError(400, 'TOO_FAR_AHEAD', `Réservation possible jusqu’à ${MAX_BOOKING_DAYS_AHEAD} jours à l’avance.`);
+  }
+
+  await withTransaction(async (client) => {
+    const absence = await findAbsenceOn(rdv.medecin_id, date, client);
+    if (absence) throw new AppError(409, 'DOCTOR_ABSENT', 'Le médecin est absent ce jour-là.', { absence });
+
+    const slot = (await findFreeSlots(rdv.medecin_id, date, date, client)).find((s) => s.debut.getTime() === debut.getTime());
+    if (!slot) throw new AppError(409, 'SLOT_UNAVAILABLE', 'Ce créneau n’est pas disponible. Choisissez-en un autre.');
+
+    try {
+      await client.query('UPDATE rendez_vous SET debut = $2, fin = $3 WHERE id = $1', [rdvId, slot.debut, slot.fin]);
+    } catch (err) {
+      if (isPgError(err, PG_UNIQUE_VIOLATION)) {
+        if (err.constraint === 'rdv_patient_creneau_unique') {
+          throw new AppError(409, 'PATIENT_BUSY', 'Le patient a déjà un rendez-vous à cette heure-là.');
+        }
+        throw new AppError(409, 'SLOT_TAKEN', 'Ce créneau vient d’être réservé. Choisissez-en un autre.');
+      }
+      throw err;
+    }
+  });
+  return getRendezVous(rdvId);
+}

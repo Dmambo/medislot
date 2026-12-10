@@ -2,7 +2,10 @@ import express, { Router } from 'express';
 import { z } from 'zod';
 import { requireAuth, requireRole } from '../../middlewares/auth';
 import { dateString, idParam, optionalId } from '../../utils/validation';
-import { cancelImpactedRendezVous, createAbsence, deleteAbsence, listAbsences } from '../absences/absences.service';
+import { cancelImpactedRendezVous, createAbsence, deleteAbsence, listAbsences, updateAbsence } from '../absences/absences.service';
+import { bookRendezVous, moveRendezVous } from '../rendez-vous/rendez-vous.service';
+import { moveSchema } from '../rendez-vous/rendez-vous.routes';
+import { createPatient, deletePatient, getPatient, listPatients, updatePatient } from './patients.service';
 import { createHoraire, deleteHoraire, listHoraires, updateHoraire } from '../horaires/horaires.service';
 import { absenceSchema, horaireSchema } from '../medecin-space/medecin-space.routes';
 import { listRendezVousOfMedecin } from '../medecin-space/medecin-space.service';
@@ -144,6 +147,10 @@ adminRouter.post('/medecins/:id/absences', async (req, res) => {
   await getMedecinAdmin(id);
   res.status(201).json(await createAbsence(id, absenceSchema.parse(req.body)));
 });
+adminRouter.put('/medecins/:id/absences/:sub', async (req, res) => {
+  const { id, sub } = nestedParams.parse(req.params);
+  res.json(await updateAbsence(id, sub, absenceSchema.parse(req.body)));
+});
 adminRouter.post('/medecins/:id/absences/:sub/annuler-rendez-vous', async (req, res) => {
   const { id, sub } = nestedParams.parse(req.params);
   res.json(await cancelImpactedRendezVous(id, sub, 'ADMIN'));
@@ -166,6 +173,7 @@ adminRouter.get('/rendez-vous', async (req, res) => {
     .object({
       centreId: optionalId,
       medecinId: optionalId,
+      patientId: optionalId,
       statut: z.enum(['CONFIRME', 'ANNULE', 'TERMINE', 'ABSENT_PATIENT']).optional(),
       from: dateString.optional(),
       to: dateString.optional(),
@@ -180,4 +188,60 @@ adminRouter.patch('/rendez-vous/:id/annuler', async (req, res) => {
   const { id } = idParam.parse(req.params);
   const { motif } = z.object({ motif: z.string().trim().min(3, 'Indiquez la raison de l’annulation.').max(500) }).parse(req.body);
   res.json(await cancelByAdmin(id, motif));
+});
+
+// POST /api/admin/rendez-vous  { patientId, medecinId, debut, motif? }  → réserver pour un patient
+adminRouter.post('/rendez-vous', async (req, res) => {
+  const input = z
+    .object({
+      patientId: z.number().int().positive(),
+      medecinId: z.number().int().positive(),
+      debut: z.iso.datetime({ offset: true }).transform((v) => new Date(v)),
+      motif: z.string().max(500).optional(),
+    })
+    .parse(req.body);
+  await getPatient(input.patientId); // 404 si ce n'est pas un patient
+  res.status(201).json(await bookRendezVous(input.patientId, input));
+});
+// PATCH /api/admin/rendez-vous/:id/deplacer  { debut }  → déplacer n'importe quel rendez-vous confirmé
+adminRouter.patch('/rendez-vous/:id/deplacer', async (req, res) => {
+  const { id } = idParam.parse(req.params);
+  const { debut } = moveSchema.parse(req.body);
+  res.json(await moveRendezVous(id, debut));
+});
+
+// ---------- Patients ----------
+const patientSchema = z.object({
+  nom: z.string().trim().min(2, 'Le nom doit contenir au moins 2 caractères.').max(150),
+  email: z.email('Adresse e-mail invalide.').max(255),
+  telephone: z.string().trim().max(30).optional(),
+});
+adminRouter.get('/patients', async (req, res) => {
+  const f = z
+    .object({
+      q: z.string().max(100).optional(),
+      page: z.coerce.number().int().min(1).default(1),
+      pageSize: z.coerce.number().int().min(1).max(100).default(20),
+    })
+    .parse(req.query);
+  res.json(await listPatients(f));
+});
+adminRouter.get('/patients/:id', async (req, res) => {
+  const { id } = idParam.parse(req.params);
+  res.json(await getPatient(id));
+});
+adminRouter.post('/patients', async (req, res) => {
+  const input = patientSchema
+    .extend({ motDePasse: z.string().min(8, 'Le mot de passe provisoire doit contenir au moins 8 caractères.').max(72) })
+    .parse(req.body);
+  res.status(201).json(await createPatient(input));
+});
+adminRouter.put('/patients/:id', async (req, res) => {
+  const { id } = idParam.parse(req.params);
+  res.json(await updatePatient(id, patientSchema.parse(req.body)));
+});
+adminRouter.delete('/patients/:id', async (req, res) => {
+  const { id } = idParam.parse(req.params);
+  await deletePatient(id);
+  res.status(204).end();
 });

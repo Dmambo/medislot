@@ -142,7 +142,7 @@
   }
 
   .row {
-    grid-template-columns: 150px 1.2fr 1.2fr 1fr 150px 100px;
+    grid-template-columns: 140px 1.2fr 1.2fr 1fr 140px 190px;
     align-items: center;
     padding: 12px 18px;
     border-radius: 0;
@@ -217,4 +217,16 @@
 
 .row-skeleton {
   height: 80px;
+}
+
+.patient-filter {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 14px;
+  border-radius: 14px;
+  background: var(--ms-blue-soft);
+  color: #1a36d1;
+  font-size: 14px;
 }

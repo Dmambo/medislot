@@ -4,6 +4,8 @@
     <h1 class="display head__title">Bonjour, Dr {{ nom() }}</h1>
   </header>
 
+  <ms-guide key="MEDECIN" title="Votre espace médecin" intro="Quatre rubriques, accessibles depuis le menu." [steps]="guideSteps" />
+
   @if (data.isLoading() && !data.hasValue()) {
     <div class="skeleton hero-skeleton"></div>
   } @else if (data.error()) {

@@ -33,11 +33,12 @@
         </span>
       </div>
       <div class="profile__actions">
-        <button type="button" class="btn btn--light btn--sm" (click)="openEdit()"><ms-icon name="edit" [size]="16" />Modifier</button>
-        <button type="button" class="icon-btn danger" (click)="openDelete()" aria-label="Supprimer le médecin"><ms-icon name="close" [size]="18" /></button>
+        <button type="button" class="btn btn--xs btn--edit" (click)="openEdit()"><ms-icon name="edit" [size]="15" />Modifier la fiche</button>
+        <button type="button" class="btn btn--xs btn--danger" (click)="openDelete()"><ms-icon name="trash" [size]="15" />Supprimer</button>
       </div>
     </section>
 
+    <p class="muted hint">Choisissez un onglet : <strong>Horaires</strong> (sa semaine type), <strong>Absences</strong> (congés, maladie) ou <strong>Prochains RDV</strong>.</p>
     <div class="tabs" role="tablist">
       <button type="button" role="tab" [class.active]="onglet() === 'horaires'" [attr.aria-selected]="onglet() === 'horaires'" (click)="onglet.set('horaires')">Horaires</button>
       <button type="button" role="tab" [class.active]="onglet() === 'absences'" [attr.aria-selected]="onglet() === 'absences'" (click)="onglet.set('absences')">Absences</button>

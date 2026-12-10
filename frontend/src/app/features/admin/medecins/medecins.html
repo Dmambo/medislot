@@ -2,7 +2,7 @@
   <header class="admin-head">
     <div>
       <h1 class="display">Médecins</h1>
-      <p class="muted">{{ medecins.value().length }} médecin{{ medecins.value().length > 1 ? 's' : '' }}</p>
+      <p class="muted">{{ medecins.value().length }} médecin{{ medecins.value().length > 1 ? 's' : '' }}. Touchez un médecin pour modifier sa fiche, ses horaires et ses absences.</p>
     </div>
     <button type="button" class="btn btn--blue btn--sm" (click)="openCreate()"><ms-icon name="plus" [size]="18" />Ajouter un médecin</button>
   </header>
@@ -43,7 +43,7 @@
               <span class="tag">{{ m.nbRendezVousAVenir }} RDV à venir</span>
             </span>
           </span>
-          <ms-icon name="next" class="doc__go" />
+          <span class="doc__go">Gérer<ms-icon name="next" [size]="16" /></span>
         </a>
       } @empty {
         <ms-empty-state icon="users" title="Aucun médecin trouvé" text="Modifiez la recherche ou les filtres." />

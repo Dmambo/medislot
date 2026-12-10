@@ -20,6 +20,7 @@ const TABS: Record<Role | 'VISITEUR', Tab[]> = {
     { label: 'Accueil', link: '/', icon: 'home', exact: true },
     { label: 'Réserver', link: '/reserver', icon: 'plus' },
     { label: 'Mes RDV', link: '/mes-rendez-vous', icon: 'calendar' },
+    { label: 'Profil', link: '/mon-profil', icon: 'user' },
   ],
   MEDECIN: [
     { label: 'Aujourd’hui', link: '/medecin', icon: 'home', exact: true },
@@ -28,9 +29,10 @@ const TABS: Record<Role | 'VISITEUR', Tab[]> = {
     { label: 'Absences', link: '/medecin/absences', icon: 'off' },
   ],
   ADMIN: [
-    { label: 'Vue d’ensemble', link: '/admin', icon: 'home', exact: true },
+    { label: 'Accueil', link: '/admin', icon: 'home', exact: true },
     { label: 'Centres', link: '/admin/centres', icon: 'building' },
-    { label: 'Médecins', link: '/admin/medecins', icon: 'users' },
+    { label: 'Médecins', link: '/admin/medecins', icon: 'cross' },
+    { label: 'Patients', link: '/admin/patients', icon: 'users' },
     { label: 'RDV', link: '/admin/rendez-vous', icon: 'calendar' },
   ],
 };

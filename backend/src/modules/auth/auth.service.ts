@@ -78,3 +78,42 @@ export async function login(email: string, motDePasse: string) {
   }
   return session(await getProfile(row.id));
 }
+
+/**
+ * MODIFIER SON PROFIL (nom, e-mail, téléphone).
+ * Un médecin ne change pas son nom ici : c'est le nom affiché aux patients, géré par l'admin.
+ */
+export async function updateProfile(
+  userId: number,
+  input: { nom?: string | undefined; email: string; telephone?: string | undefined },
+): Promise<UserProfile> {
+  const current = await getProfile(userId);
+  const nom = current.role === 'MEDECIN' || !input.nom ? current.nom : input.nom.trim();
+  try {
+    await query('UPDATE users SET nom = $2, email = $3, telephone = $4 WHERE id = $1', [
+      userId,
+      nom,
+      input.email.trim().toLowerCase(),
+      input.telephone?.trim() || null,
+    ]);
+  } catch (err) {
+    if (isPgError(err, PG_UNIQUE_VIOLATION)) {
+      throw new AppError(409, 'EMAIL_TAKEN', 'Un compte existe déjà avec cette adresse e-mail.');
+    }
+    throw err;
+  }
+  return getProfile(userId);
+}
+
+/** CHANGER SON MOT DE PASSE : il faut donner l'actuel. */
+export async function changePassword(userId: number, actuel: string, nouveau: string): Promise<void> {
+  const row = await queryOne<{ mot_de_passe: string }>('SELECT mot_de_passe FROM users WHERE id = $1', [userId]);
+  if (!row) throw notFound('Utilisateur');
+  if (!(await bcrypt.compare(actuel, row.mot_de_passe))) {
+    throw new AppError(400, 'WRONG_PASSWORD', 'Le mot de passe actuel est incorrect.');
+  }
+  if (actuel === nouveau) {
+    throw new AppError(400, 'SAME_PASSWORD', 'Le nouveau mot de passe doit être différent de l’actuel.');
+  }
+  await query('UPDATE users SET mot_de_passe = $2 WHERE id = $1', [userId, await bcrypt.hash(nouveau, BCRYPT_ROUNDS)]);
+}

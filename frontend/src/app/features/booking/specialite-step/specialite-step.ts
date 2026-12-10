@@ -16,6 +16,7 @@ import { StepHeader } from '../../../shared/components/step-header/step-header';
     <div class="page booking">
       <ms-step-header [step]="2" back="/reserver" />
       <h1 class="display booking__title">Quelle<br>spécialité ?</h1>
+      <p class="booking__hint">Quel type de médecin cherchez-vous ? En cas de doute, choisissez « Médecine générale ».</p>
 
       <div class="summary">
         <a class="chip" routerLink="/reserver"><ms-icon name="pin" [size]="16" />{{ booking.centre()?.nom }}<ms-icon name="edit" [size]="14" /></a>
