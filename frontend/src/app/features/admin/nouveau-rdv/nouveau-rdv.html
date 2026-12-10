@@ -1,0 +1,103 @@
+<div class="page admin nrdv">
+  <a routerLink="/admin/rendez-vous" class="back"><ms-icon name="back" [size]="18" />Rendez-vous</a>
+  <header class="admin-head">
+    <div>
+      <h1 class="display">Nouveau rendez-vous</h1>
+      <p class="muted">Pour un patient qui appelle ou se présente au centre. Suivez les 4 étapes dans l’ordre.</p>
+    </div>
+  </header>
+
+  <!-- 1. Patient -->
+  <section class="step" [class.step--done]="patientId()">
+    <h2><span class="num">1</span>Le patient</h2>
+    @if (patientId()) {
+      <div class="picked">
+        <ms-icon name="user" />
+        <span><strong>{{ patient.value()?.nom ?? '…' }}</strong> {{ patient.value()?.email }}</span>
+        <button type="button" class="btn btn--xs btn--light" (click)="changePatient()">Changer</button>
+      </div>
+    } @else {
+      <label class="search">
+        <ms-icon name="search" />
+        <span class="sr-only">Rechercher un patient</span>
+        <input type="search" placeholder="Tapez un nom, un e-mail ou un téléphone" [ngModel]="q()" (ngModelChange)="q.set($event)">
+      </label>
+      <ul class="results">
+        @for (p of patients.value()?.items ?? []; track p.id) {
+          <li>
+            <button type="button" class="result" (click)="pickPatient(p)">
+              <span><strong>{{ p.nom }}</strong>{{ p.email }}@if (p.telephone) { · {{ p.telephone }} }</span>
+              <span class="btn btn--xs btn--edit">Choisir</span>
+            </button>
+          </li>
+        } @empty {
+          @if (!patients.isLoading()) { <li class="muted">Aucun patient trouvé.</li> }
+        }
+      </ul>
+      <p class="muted small">
+        Patient introuvable ?
+        <a routerLink="/admin/patients" [queryParams]="{ nouveau: 1 }">Créez d’abord son compte</a>, puis revenez ici.
+      </p>
+    }
+  </section>
+
+  <!-- 2. Médecin -->
+  <section class="step" [class.step--done]="medecin()" [class.step--locked]="!patientId()">
+    <h2><span class="num">2</span>Le médecin</h2>
+    <div class="selects">
+      <div class="field">
+        <label for="n-centre">Centre</label>
+        <select id="n-centre" class="input" [disabled]="!patientId()" [ngModel]="centreId()" (ngModelChange)="onCentre($event)">
+          <option [ngValue]="null">Choisir un centre…</option>
+          @for (c of centres.value(); track c.id) { <option [ngValue]="c.id">{{ c.nom }}</option> }
+        </select>
+      </div>
+      <div class="field">
+        <label for="n-spec">Spécialité</label>
+        <select id="n-spec" class="input" [disabled]="!centreId()" [ngModel]="specialiteId()" (ngModelChange)="onSpecialite($event)">
+          <option [ngValue]="null">{{ centreId() ? 'Choisir une spécialité…' : 'Choisissez d’abord un centre' }}</option>
+          @for (s of specialites.value(); track s.id) { <option [ngValue]="s.id">{{ s.nom }}</option> }
+        </select>
+      </div>
+      <div class="field">
+        <label for="n-med">Médecin</label>
+        <select id="n-med" class="input" [disabled]="!specialiteId()" [ngModel]="medecinId()" (ngModelChange)="onMedecin($event)">
+          <option [ngValue]="null">{{ specialiteId() ? 'Choisir un médecin…' : 'Choisissez d’abord une spécialité' }}</option>
+          @for (m of medecins.value(); track m.id) {
+            <option [ngValue]="m.id">{{ m.nom }}{{ m.absenceEnCours ? ' (absent en ce moment)' : '' }}</option>
+          }
+        </select>
+      </div>
+    </div>
+  </section>
+
+  <!-- 3. Heure -->
+  <section class="step" [class.step--done]="creneau()" [class.step--locked]="!medecin()">
+    <h2><span class="num">3</span>L’heure</h2>
+    @if (medecin(); as m) {
+      <ms-slot-picker [medecinId]="m.id" [medecinNom]="m.nom" [initialDate]="m.prochainCreneau?.date ?? null"
+                      [compact]="true" [selected]="creneau()" (selectedChange)="creneau.set($event)" />
+    } @else {
+      <p class="muted">Choisissez d’abord un médecin : ses heures libres s’afficheront ici.</p>
+    }
+  </section>
+
+  <!-- 4. Motif + confirmation -->
+  <section class="step" [class.step--locked]="!creneau()">
+    <h2><span class="num">4</span>Le motif et la confirmation</h2>
+    <div class="field">
+      <label for="n-motif">Motif de la consultation <span class="muted">(optionnel)</span></label>
+      <input id="n-motif" class="input" maxlength="500" placeholder="Ex. : douleurs au dos" [ngModel]="motif()" (ngModelChange)="motif.set($event)">
+    </div>
+    @if (ready()) {
+      <div class="recap">
+        <ms-icon name="check" />
+        <span><strong>{{ patient.value()?.nom }}</strong> avec <strong>{{ medecin()?.nom }}</strong>, {{ creneauLabel() }}.</span>
+      </div>
+    }
+    @if (error()) { <div class="alert alert--danger" role="alert"><ms-icon name="warning" />{{ error() }}</div> }
+    <button type="button" class="btn btn--dark btn--block" [disabled]="!ready() || saving()" (click)="confirm()">
+      {{ saving() ? 'Réservation…' : (ready() ? 'Confirmer le rendez-vous' : 'Complétez les étapes 1 à 3') }}
+    </button>
+  </section>
+</div>

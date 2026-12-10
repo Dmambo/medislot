@@ -1,6 +1,17 @@
+<!-- Mobile : barre du haut (logo, aide, profil) -->
+<header class="topbar">
+  <a [routerLink]="base()" class="logo">
+    <span class="logo__mark" aria-hidden="true"><span></span><span></span></span>
+    medislot
+    <span class="role">{{ roleLabel() }}</span>
+  </a>
+  <button type="button" class="top-btn" (click)="help()"><ms-icon name="help" [size]="18" />Aide</button>
+  <a [routerLink]="base() + '/profil'" class="top-avatar" aria-label="Mon profil">{{ auth.initials() }}</a>
+</header>
+
 <div class="shell">
   <aside class="side" aria-label="Menu">
-    <a routerLink="/" class="logo">
+    <a [routerLink]="base()" class="logo">
       <span class="logo__mark" aria-hidden="true"><span></span><span></span></span>
       medislot
       <span class="role">{{ roleLabel() }}</span>
@@ -13,10 +24,15 @@
         </a>
       }
     </nav>
+    <div class="side__extra">
+      <button type="button" class="side__help" (click)="help()"><ms-icon name="help" />Aide · comment ça marche ?</button>
+    </div>
     <div class="side__user">
-      <span class="avatar">{{ auth.initials() }}</span>
-      <span class="who"><strong>{{ auth.user()?.nom }}</strong><span>{{ sub() }}</span></span>
-      <button type="button" class="logout" (click)="auth.logout()" aria-label="Se déconnecter"><ms-icon name="logout" /></button>
+      <a [routerLink]="base() + '/profil'" class="side__profile" routerLinkActive="active" aria-label="Mon profil">
+        <span class="avatar">{{ auth.initials() }}</span>
+        <span class="who"><strong>{{ auth.user()?.nom }}</strong><span>Mon profil · {{ sub() }}</span></span>
+      </a>
+      <button type="button" class="logout" (click)="auth.logout()" aria-label="Se déconnecter" title="Se déconnecter"><ms-icon name="logout" /></button>
     </div>
   </aside>
 

@@ -1,9 +1,10 @@
 import { httpResource } from '@angular/common/http';
 import { ChangeDetectionStrategy, Component, computed, type ElementRef, inject, input, linkedSignal, signal, viewChild } from '@angular/core';
 import { FormsModule } from '@angular/forms';
+import { RouterLink } from '@angular/router';
 import { firstValueFrom } from 'rxjs';
 import { environment } from '../../../../environments/environment';
-import type { MedecinAdmin, Page } from '../../../core/models/admin.models';
+import type { MedecinAdmin, Page, PatientAdmin } from '../../../core/models/admin.models';
 import type { Centre, RendezVous, StatutRdv } from '../../../core/models/models';
 import { AdminService } from '../../../core/services/admin.service';
 import { ToastService } from '../../../core/services/toast.service';
@@ -11,16 +12,17 @@ import { apiErrorMessage } from '../../../core/utils/api-error';
 import { capitalize, formatInstant, formatTime } from '../../../core/utils/dates';
 import { EmptyState } from '../../../shared/components/empty-state/empty-state';
 import { Icon } from '../../../shared/components/icon/icon';
+import { MoveDialog } from '../../../shared/components/move-dialog/move-dialog';
 import { StatusBadge } from '../../../shared/components/status-badge/status-badge';
 
 const PAGE_SIZE = 15;
 const ANNULE_PAR: Record<string, string> = { PATIENT: 'le patient', MEDECIN: 'le médecin', ADMIN: 'l’administration' };
 
-/** Admin – tous les rendez-vous, avec filtres, pagination et annulation. */
+/** Admin – tous les rendez-vous : filtres, pagination, nouveau, déplacer, annuler. */
 @Component({
   selector: 'ms-admin-rendez-vous',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [FormsModule, Icon, StatusBadge, EmptyState],
+  imports: [FormsModule, RouterLink, Icon, StatusBadge, EmptyState, MoveDialog],
   templateUrl: './rendez-vous.html',
   styleUrls: ['../admin.scss', './rendez-vous.scss'],
 })
@@ -35,6 +37,12 @@ export class AdminRendezVous {
   protected readonly q = signal('');
   protected readonly centreId = signal<number | null>(null);
   protected readonly medecinId = signal<number | null>(null);
+  /** ?patientId=12 (lien « Ses rendez-vous » de la page Patients) */
+  readonly patientParam = input<string | undefined>(undefined, { alias: 'patientId' });
+  protected readonly patientId = linkedSignal<number | null>(() => (this.patientParam() ? Number(this.patientParam()) : null));
+  protected readonly patient = httpResource<PatientAdmin>(() =>
+    this.patientId() ? `${this.api}/admin/patients/${this.patientId()}` : undefined,
+  );
   protected readonly statut = linkedSignal<StatutRdv | ''>(() => (this.statutParam() as StatutRdv | undefined) ?? '');
   protected readonly from = signal('');
   protected readonly to = signal('');
@@ -55,6 +63,7 @@ export class AdminRendezVous {
     if (this.q().trim()) p['q'] = this.q().trim();
     if (this.centreId()) p['centreId'] = this.centreId()!;
     if (this.medecinId()) p['medecinId'] = this.medecinId()!;
+    if (this.patientId()) p['patientId'] = this.patientId()!;
     if (this.statut()) p['statut'] = this.statut();
     if (this.from()) p['from'] = this.from();
     if (this.to()) p['to'] = this.to();
@@ -65,7 +74,7 @@ export class AdminRendezVous {
   protected readonly total = computed(() => this.result.value()?.total ?? 0);
   protected readonly pages = computed(() => Math.max(1, Math.ceil(this.total() / PAGE_SIZE)));
   protected readonly hasFilters = computed(
-    () => !!(this.q() || this.centreId() || this.medecinId() || this.statut() || this.from() || this.to()),
+    () => !!(this.q() || this.patientId() || this.centreId() || this.medecinId() || this.statut() || this.from() || this.to()),
   );
 
   /** Tout changement de filtre revient à la page 1. */
@@ -82,6 +91,7 @@ export class AdminRendezVous {
 
   protected reset(): void {
     this.q.set('');
+    this.patientId.set(null);
     this.centreId.set(null);
     this.medecinId.set(null);
     this.statut.set('');

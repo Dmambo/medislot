@@ -101,7 +101,16 @@
 }
 
 .doc__go {
-  color: var(--ms-ink-soft);
+  align-self: center;
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  padding: 6px 10px;
+  border-radius: 10px;
+  background: var(--ms-blue-soft);
+  color: #1a36d1;
+  font-size: 13px;
+  font-weight: 800;
 }
 
 .form {

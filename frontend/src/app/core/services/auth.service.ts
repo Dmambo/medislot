@@ -42,6 +42,18 @@ export class AuthService {
     return session.user;
   }
 
+  /** Modifier son profil (nom, e-mail, téléphone). Le nom d'un médecin est géré par l'admin. */
+  async updateProfile(data: { nom?: string; email: string; telephone?: string }): Promise<User> {
+    const user = await firstValueFrom(this.http.put<User>(`${this.api}/me`, data));
+    const current = this.session();
+    if (current) this.save({ ...current, user });
+    return user;
+  }
+
+  changePassword(actuel: string, nouveau: string): Promise<void> {
+    return firstValueFrom(this.http.put<void>(`${this.api}/me/mot-de-passe`, { actuel, nouveau }));
+  }
+
   logout(redirect = true): void {
     this.session.set(null);
     localStorage.removeItem(STORAGE_KEY);

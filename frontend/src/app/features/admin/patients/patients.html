@@ -1,0 +1,102 @@
+<div class="page admin">
+  <header class="admin-head">
+    <div>
+      <h1 class="display">Patients</h1>
+      <p class="muted">{{ total() }} patient{{ total() > 1 ? 's' : '' }}. Ajoutez un patient qui appelle par téléphone, corrigez ses coordonnées ou réservez pour lui.</p>
+    </div>
+    <button type="button" class="btn btn--blue btn--sm" (click)="openCreate()"><ms-icon name="plus" [size]="18" />Ajouter un patient</button>
+  </header>
+
+  <div class="toolbar" role="search">
+    <label class="search">
+      <ms-icon name="search" />
+      <span class="sr-only">Rechercher un patient</span>
+      <input type="search" placeholder="Rechercher : nom, e-mail ou téléphone" [ngModel]="q()" (ngModelChange)="search($event)">
+    </label>
+  </div>
+
+  @if (result.isLoading() && !result.hasValue()) {
+    <div class="grid-cards">@for (i of [1, 2, 3]; track i) { <div class="skeleton card-skeleton"></div> }</div>
+  } @else if (result.error()) {
+    <div class="alert alert--danger" role="alert"><ms-icon name="warning" />Impossible de charger les patients.</div>
+  } @else {
+    <div class="grid-cards">
+      @for (p of items(); track p.id) {
+        <article class="pat">
+          <div class="pat__top">
+            <span class="pat__avatar" aria-hidden="true">{{ initials(p.nom) }}</span>
+            <span class="pat__who">
+              <strong>{{ p.nom }}</strong>
+              <span>{{ p.email }}</span>
+              @if (p.telephone) { <span>{{ p.telephone }}</span> }
+            </span>
+          </div>
+          <div class="pat__stats">
+            <span class="tag">{{ p.nbRendezVous }} rendez-vous au total</span>
+            @if (p.prochainRendezVous) {
+              <span class="tag tag--ok">Prochain : {{ next(p.prochainRendezVous) }}</span>
+            }
+          </div>
+          <div class="actions pat__actions">
+            <a class="btn btn--xs btn--light" [routerLink]="['/admin/rendez-vous']" [queryParams]="{ patientId: p.id }"><ms-icon name="calendar" [size]="15" />Ses rendez-vous</a>
+            <a class="btn btn--xs btn--light" [routerLink]="['/admin/rendez-vous/nouveau']" [queryParams]="{ patientId: p.id }"><ms-icon name="plus" [size]="15" />Réserver</a>
+            <button type="button" class="btn btn--xs btn--edit" (click)="openEdit(p)" [attr.aria-label]="'Modifier ' + p.nom"><ms-icon name="edit" [size]="15" />Modifier</button>
+            @if (p.nbRendezVous === 0) {
+              <ms-confirm-button [question]="'Supprimer ' + p.nom + ' ?'" (confirmed)="remove(p)" [ariaLabel]="'Supprimer ' + p.nom" />
+            }
+          </div>
+          @if (p.nbRendezVous > 0) {
+            <span class="pat__note">Suppression impossible : ce patient a un historique de rendez-vous.</span>
+          }
+        </article>
+      } @empty {
+        <ms-empty-state icon="users" title="Aucun patient trouvé" text="Modifiez la recherche ou ajoutez un patient." />
+      }
+    </div>
+
+    @if (pages() > 1) {
+      <nav class="pager" aria-label="Pagination">
+        <button type="button" class="btn btn--light btn--sm" [disabled]="page() === 1" (click)="page.set(page() - 1)"><ms-icon name="back" [size]="16" />Précédent</button>
+        <span>Page {{ page() }} / {{ pages() }}</span>
+        <button type="button" class="btn btn--light btn--sm" [disabled]="page() === pages()" (click)="page.set(page() + 1)">Suivant<ms-icon name="next" [size]="16" /></button>
+      </nav>
+    }
+  }
+</div>
+
+<dialog #dialog class="dialog" aria-labelledby="pat-dlg">
+  <form [formGroup]="form" (ngSubmit)="save()" class="form" novalidate>
+    <h2 id="pat-dlg">{{ editing() ? 'Modifier le patient' : 'Nouveau patient' }}</h2>
+    @if (error()) { <div class="alert alert--danger" role="alert"><ms-icon name="warning" />{{ error() }}</div> }
+    <div class="field">
+      <label for="p-nom">Nom complet</label>
+      <input id="p-nom" class="input" formControlName="nom" [class.is-invalid]="invalid('nom')">
+      @if (invalid('nom')) { <span class="error">Nom obligatoire.</span> }
+    </div>
+    <div class="two">
+      <div class="field">
+        <label for="p-email">E-mail</label>
+        <input id="p-email" type="email" class="input" formControlName="email" [class.is-invalid]="invalid('email')">
+        @if (invalid('email')) { <span class="error">E-mail valide obligatoire.</span> }
+      </div>
+      <div class="field">
+        <label for="p-tel">Téléphone <span class="muted">(optionnel)</span></label>
+        <input id="p-tel" type="tel" class="input" formControlName="telephone">
+      </div>
+    </div>
+    @if (!editing()) {
+      <div class="field">
+        <label for="p-pwd">Mot de passe provisoire</label>
+        <input id="p-pwd" type="text" class="input" formControlName="motDePasse" autocomplete="off" [class.is-invalid]="invalid('motDePasse')">
+        @if (invalid('motDePasse')) { <span class="error">8 caractères minimum.</span> }
+        <span class="muted small">Le patient pourra le changer dans « Mon profil ».</span>
+      </div>
+    }
+    <div class="dialog__actions">
+      <button type="button" class="btn btn--light btn--sm" (click)="close()">Annuler</button>
+      <button type="submit" class="btn btn--dark btn--sm" [disabled]="saving()">
+        {{ saving() ? 'Enregistrement…' : (editing() ? 'Enregistrer' : 'Créer le patient') }}
+      </button>
+    </div>
+  </form>
+</dialog>

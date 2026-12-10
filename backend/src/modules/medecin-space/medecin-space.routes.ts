@@ -3,7 +3,7 @@ import { z } from 'zod';
 import { requireAuth, requireRole } from '../../middlewares/auth';
 import { AppError } from '../../utils/errors';
 import { dateString, idParam } from '../../utils/validation';
-import { cancelImpactedRendezVous, createAbsence, deleteAbsence, listAbsences } from '../absences/absences.service';
+import { cancelImpactedRendezVous, createAbsence, deleteAbsence, listAbsences, updateAbsence } from '../absences/absences.service';
 import { createHoraire, deleteHoraire, listHoraires, updateHoraire } from '../horaires/horaires.service';
 import { getDashboard, getAgenda, updateStatutByMedecin } from './medecin-space.service';
 
@@ -75,6 +75,10 @@ medecinSpaceRouter.get('/absences', async (req, res) => {
 });
 medecinSpaceRouter.post('/absences', async (req, res) => {
   res.status(201).json(await createAbsence(medecinId(req), absenceSchema.parse(req.body)));
+});
+medecinSpaceRouter.put('/absences/:id', async (req, res) => {
+  const { id } = idParam.parse(req.params);
+  res.json(await updateAbsence(medecinId(req), id, absenceSchema.parse(req.body)));
 });
 medecinSpaceRouter.post('/absences/:id/annuler-rendez-vous', async (req, res) => {
   const { id } = idParam.parse(req.params);

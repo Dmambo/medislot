@@ -2,14 +2,18 @@
   @if (!embedded()) {
     <header class="head">
       <h1 class="display head__title">Mes absences</h1>
-      <p class="muted">Pendant une absence, aucun créneau n’est proposé aux patients.</p>
+      <p class="muted">Congés, maladie, formation… Déclarez ici les jours où vous ne consultez pas : aucun patient ne pourra réserver pendant cette période.</p>
     </header>
   }
 
   <div class="layout">
     <div class="col">
-      <form class="card form" (ngSubmit)="submit()">
-        <h2>Déclarer une absence</h2>
+      <form #formEl class="card form" (ngSubmit)="submit()">
+        <h2>{{ editing() ? 'Modifier l’absence' : 'Déclarer une absence' }}</h2>
+        <p class="muted">
+          @if (editing()) { Changez les dates ou le motif, puis enregistrez. }
+          @else { Indiquez le premier et le dernier jour d’absence. }
+        </p>
         @if (error()) {
           <div class="alert alert--danger" role="alert"><ms-icon name="warning" />{{ error() }}</div>
         }
@@ -38,8 +42,11 @@
                  [ngModel]="commentaire()" (ngModelChange)="commentaire.set($event)">
         </div>
         <button type="submit" class="btn btn--dark btn--block" [disabled]="saving()">
-          {{ saving() ? 'Enregistrement…' : 'Enregistrer l’absence' }}
+          {{ saving() ? 'Enregistrement…' : (editing() ? 'Enregistrer la modification' : 'Enregistrer l’absence') }}
         </button>
+        @if (editing()) {
+          <button type="button" class="btn btn--light btn--block" (click)="cancelEdit()">Annuler la modification</button>
+        }
       </form>
 
       @if (impact(); as imp) {
@@ -67,7 +74,7 @@
     <section class="col" aria-labelledby="list-title">
       <h2 id="list-title" class="list-title">En cours et à venir</h2>
       @for (a of enCours(); track a.id) {
-        <article class="abs" [class.abs--current]="isCurrent(a)">
+        <article class="abs" [class.abs--current]="isCurrent(a)" [class.abs--editing]="editing()?.id === a.id">
           <div class="abs__main">
             <span class="abs__motif">{{ label[a.motif] }}@if (isCurrent(a)) { · en cours }</span>
             <strong>{{ period(a) }}</strong>
@@ -78,9 +85,12 @@
               </button>
             }
           </div>
-          <button type="button" class="abs__del" (click)="remove(a)" [attr.aria-label]="'Supprimer l’absence ' + period(a)">
-            <ms-icon name="close" [size]="16" />
-          </button>
+          <div class="actions abs__actions">
+            <button type="button" class="btn btn--xs btn--edit" (click)="startEdit(a)" [attr.aria-label]="'Modifier l’absence ' + period(a)">
+              <ms-icon name="edit" [size]="15" />Modifier
+            </button>
+            <ms-confirm-button question="Supprimer cette absence ?" (confirmed)="remove(a)" [ariaLabel]="'Supprimer l’absence ' + period(a)" />
+          </div>
         </article>
       } @empty {
         <ms-empty-state icon="check" title="Aucune absence prévue" text="Vous êtes disponible selon vos horaires." />

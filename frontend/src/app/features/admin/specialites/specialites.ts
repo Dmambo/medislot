@@ -7,13 +7,14 @@ import type { Specialite } from '../../../core/models/models';
 import { AdminService } from '../../../core/services/admin.service';
 import { ToastService } from '../../../core/services/toast.service';
 import { apiErrorMessage } from '../../../core/utils/api-error';
+import { ConfirmButton } from '../../../shared/components/confirm-button/confirm-button';
 import { Icon, iconForSpecialite } from '../../../shared/components/icon/icon';
 
 /** Admin – spécialités (ajout, renommage, suppression si aucun médecin). */
 @Component({
   selector: 'ms-admin-specialites',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [FormsModule, Icon],
+  imports: [FormsModule, Icon, ConfirmButton],
   templateUrl: './specialites.html',
   styleUrls: ['../admin.scss', './specialites.scss'],
 })

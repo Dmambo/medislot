@@ -1,0 +1,58 @@
+<div class="page page--narrow profil">
+  <header class="head">
+    <span class="avatar" aria-hidden="true">{{ auth.initials() }}</span>
+    <div>
+      <h1 class="display">Mon profil</h1>
+      <p class="muted">Compte {{ roleLabel() }} · modifiez vos coordonnées ou votre mot de passe.</p>
+    </div>
+  </header>
+
+  <form class="card form" (ngSubmit)="saveInfo()">
+    <h2>Mes informations</h2>
+    @if (infoError()) { <div class="alert alert--danger" role="alert"><ms-icon name="warning" />{{ infoError() }}</div> }
+    <div class="field">
+      <label for="pf-nom">Nom complet</label>
+      <input id="pf-nom" name="nom" class="input" maxlength="150" autocomplete="name"
+             [disabled]="isMedecin()" [ngModel]="nom()" (ngModelChange)="nom.set($event)">
+      @if (isMedecin()) { <span class="muted small">Le nom affiché aux patients est géré par l’administration.</span> }
+    </div>
+    <div class="field">
+      <label for="pf-email">E-mail <span class="muted">(sert à se connecter)</span></label>
+      <input id="pf-email" name="email" type="email" class="input" maxlength="255" autocomplete="email"
+             [ngModel]="email()" (ngModelChange)="email.set($event)" required>
+    </div>
+    <div class="field">
+      <label for="pf-tel">Téléphone <span class="muted">(optionnel)</span></label>
+      <input id="pf-tel" name="tel" type="tel" class="input" maxlength="30" autocomplete="tel" placeholder="+224 6XX XX XX XX"
+             [ngModel]="telephone()" (ngModelChange)="telephone.set($event)">
+    </div>
+    <button type="submit" class="btn btn--dark btn--block" [disabled]="savingInfo()">
+      {{ savingInfo() ? 'Enregistrement…' : 'Enregistrer mes informations' }}
+    </button>
+  </form>
+
+  <form class="card form" (ngSubmit)="savePassword()">
+    <h2>Changer le mot de passe</h2>
+    @if (pwdError()) { <div class="alert alert--danger" role="alert"><ms-icon name="warning" />{{ pwdError() }}</div> }
+    <div class="field">
+      <label for="pf-old">Mot de passe actuel</label>
+      <input id="pf-old" name="actuel" type="password" class="input" autocomplete="current-password"
+             [ngModel]="actuel()" (ngModelChange)="actuel.set($event)" required>
+    </div>
+    <div class="field">
+      <label for="pf-new">Nouveau mot de passe <span class="muted">(8 caractères minimum)</span></label>
+      <input id="pf-new" name="nouveau" type="password" class="input" autocomplete="new-password"
+             [ngModel]="nouveau()" (ngModelChange)="nouveau.set($event)" required>
+    </div>
+    <div class="field">
+      <label for="pf-conf">Confirmer le nouveau mot de passe</label>
+      <input id="pf-conf" name="confirmation" type="password" class="input" autocomplete="new-password"
+             [ngModel]="confirmation()" (ngModelChange)="confirmation.set($event)" required>
+    </div>
+    <button type="submit" class="btn btn--light btn--block" [disabled]="savingPwd() || !actuel() || !nouveau()">
+      {{ savingPwd() ? 'Changement…' : 'Changer le mot de passe' }}
+    </button>
+  </form>
+
+  <button type="button" class="btn btn--danger btn--block" (click)="auth.logout()"><ms-icon name="logout" [size]="18" />Se déconnecter</button>
+</div>

@@ -13,6 +13,13 @@
   font-size: clamp(36px, 7vw, 48px);
 }
 
+/* Une phrase simple sous le titre : ce qu'il faut faire à cette étape */
+.booking__hint {
+  margin-top: -8px;
+  font-size: 15px;
+  color: var(--ms-ink-soft);
+}
+
 .summary {
   display: flex;
   flex-wrap: wrap;

@@ -1,8 +1,9 @@
 <div class="page page--narrow">
   <div class="head">
     <h1 class="display">Mes rendez-vous</h1>
-    <a class="btn btn--blue btn--sm" routerLink="/reserver"><ms-icon name="plus" [size]="18" />Nouveau</a>
+    <a class="btn btn--blue btn--sm" routerLink="/reserver"><ms-icon name="plus" [size]="18" />Prendre un rendez-vous</a>
   </div>
+  <p class="muted intro">Un empêchement ? Utilisez « Déplacer » pour choisir une autre heure, ou « Annuler » pour libérer la place.</p>
 
   <div class="tabs" role="tablist">
     <button type="button" role="tab" [class.active]="tab() === 'avenir'" [attr.aria-selected]="tab() === 'avenir'"
@@ -37,7 +38,10 @@
               <span class="rdv__note">{{ cancelNote(r) }}</span>
             }
             @if (canCancel(r)) {
-              <button type="button" class="rdv__cancel" (click)="askCancel(r)">Annuler ce rendez-vous</button>
+              <div class="actions rdv__actions">
+                <button type="button" class="btn btn--xs btn--edit" (click)="move.open(r)"><ms-icon name="move" [size]="15" />Déplacer</button>
+                <button type="button" class="btn btn--xs btn--danger" (click)="askCancel(r)"><ms-icon name="close" [size]="15" />Annuler</button>
+              </div>
             }
           </div>
         </article>
@@ -74,3 +78,5 @@
     </div>
   }
 </dialog>
+
+<ms-move-dialog #move mode="patient" (moved)="onMoved($event)" />

@@ -11,15 +11,16 @@ import { apiErrorMessage } from '../../../core/utils/api-error';
 import { capitalize, formatInstant, formatTime } from '../../../core/utils/dates';
 import { EmptyState } from '../../../shared/components/empty-state/empty-state';
 import { Icon } from '../../../shared/components/icon/icon';
+import { MoveDialog } from '../../../shared/components/move-dialog/move-dialog';
 import { StatusBadge } from '../../../shared/components/status-badge/status-badge';
 
 const ANNULE_PAR: Record<string, string> = { PATIENT: 'vous', MEDECIN: 'le médecin', ADMIN: 'le centre' };
 
-/** Liste des rendez-vous du patient : à venir / passés, avec annulation. */
+/** Liste des rendez-vous du patient : à venir / passés, avec déplacement et annulation. */
 @Component({
   selector: 'ms-mes-rendez-vous',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [RouterLink, FormsModule, Icon, StatusBadge, EmptyState],
+  imports: [RouterLink, FormsModule, Icon, StatusBadge, EmptyState, MoveDialog],
   templateUrl: './mes-rendez-vous.html',
   styleUrl: './mes-rendez-vous.scss',
 })
@@ -82,6 +83,11 @@ export class MesRendezVous {
     } finally {
       this.cancelling.set(false);
     }
+  }
+
+  // ----- Déplacement -----
+  protected onMoved(updated: RendezVous): void {
+    this.rdvs.update((list) => list.map((x) => (x.id === updated.id ? updated : x)));
   }
 
   // ----- Affichage -----

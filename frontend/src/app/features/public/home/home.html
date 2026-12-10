@@ -60,7 +60,8 @@
             </span>
           </span>
         </a>
-      } @else {
+      } @else if (!guide.isOpen(guideKey())) {
+        <!-- Version courte, quand le guide détaillé a été fermé -->
         <ol class="how" aria-label="Comment ça marche">
           <li><span>01</span><strong>Choisissez un centre</strong><p>Le plus proche de chez vous.</p></li>
           <li><span>02</span><strong>Trouvez votre médecin</strong><p>Avec sa prochaine disponibilité.</p></li>
@@ -69,6 +70,9 @@
       }
     </div>
   </section>
+
+  <ms-guide [key]="guideKey()" title="Prendre rendez-vous en 4 étapes"
+            intro="Pas besoin d’appeler le centre : tout se fait ici, en moins d’une minute." [steps]="guideSteps()" />
 
   <section class="specialites" aria-labelledby="spec-title">
     <div class="section-head">

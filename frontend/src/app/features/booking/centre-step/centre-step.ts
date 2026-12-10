@@ -17,6 +17,7 @@ import { StepHeader } from '../../../shared/components/step-header/step-header';
     <div class="page booking">
       <ms-step-header [step]="1" back="/" />
       <h1 class="display booking__title">Dans quel<br>centre ?</h1>
+      <p class="booking__hint">Choisissez le centre de santé où vous voulez consulter.</p>
 
       <label class="search-box">
         <ms-icon name="search" />

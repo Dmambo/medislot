@@ -1,6 +1,7 @@
 <div class="page booking">
   <ms-step-header [step]="3" back="/reserver/specialite" />
   <h1 class="display booking__title">Votre<br>médecin</h1>
+  <p class="booking__hint">Choisissez un médecin. Sa prochaine disponibilité est indiquée sous son nom.</p>
 
   <div class="summary">
     <a class="chip" routerLink="/reserver"><ms-icon name="pin" [size]="16" />{{ booking.centre()?.nom }}</a>

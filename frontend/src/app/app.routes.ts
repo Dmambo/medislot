@@ -14,6 +14,7 @@ export const routes: Routes = [
       { path: 'agenda', title: 'Agenda – MediSlot', loadComponent: () => import('./features/medecin/agenda/agenda').then((m) => m.MedecinAgenda) },
       { path: 'horaires', title: 'Mes horaires – MediSlot', loadComponent: () => import('./features/medecin/horaires/horaires').then((m) => m.MedecinHoraires) },
       { path: 'absences', title: 'Mes absences – MediSlot', loadComponent: () => import('./features/medecin/absences/absences').then((m) => m.MedecinAbsences) },
+      { path: 'profil', title: 'Mon profil – MediSlot', loadComponent: () => import('./features/account/profil/profil').then((m) => m.Profil) },
     ],
   },
 
@@ -29,6 +30,9 @@ export const routes: Routes = [
       { path: 'medecins', title: 'Médecins – MediSlot', loadComponent: () => import('./features/admin/medecins/medecins').then((m) => m.AdminMedecins) },
       { path: 'medecins/:id', title: 'Fiche médecin – MediSlot', loadComponent: () => import('./features/admin/medecin-detail/medecin-detail').then((m) => m.AdminMedecinDetail) },
       { path: 'rendez-vous', title: 'Rendez-vous – MediSlot', loadComponent: () => import('./features/admin/rendez-vous/rendez-vous').then((m) => m.AdminRendezVous) },
+      { path: 'rendez-vous/nouveau', title: 'Nouveau rendez-vous – MediSlot', loadComponent: () => import('./features/admin/nouveau-rdv/nouveau-rdv').then((m) => m.AdminNouveauRdv) },
+      { path: 'patients', title: 'Patients – MediSlot', loadComponent: () => import('./features/admin/patients/patients').then((m) => m.AdminPatients) },
+      { path: 'profil', title: 'Mon profil – MediSlot', loadComponent: () => import('./features/account/profil/profil').then((m) => m.Profil) },
     ],
   },
 
@@ -53,6 +57,7 @@ export const routes: Routes = [
         ],
       },
 
+      { path: 'mon-profil', title: 'Mon profil – MediSlot', canActivate: [roleGuard('PATIENT')], loadComponent: () => import('./features/account/profil/profil').then((m) => m.Profil) },
       { path: 'mes-rendez-vous', title: 'Mes rendez-vous – MediSlot', canActivate: [roleGuard('PATIENT')], loadComponent: () => import('./features/patient/mes-rendez-vous/mes-rendez-vous').then((m) => m.MesRendezVous) },
 
       { path: '**', title: 'Page introuvable – MediSlot', loadComponent: () => import('./features/public/not-found/not-found').then((m) => m.NotFound) },

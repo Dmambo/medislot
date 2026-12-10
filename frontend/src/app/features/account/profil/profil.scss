@@ -1,0 +1,42 @@
+.profil {
+  gap: 16px;
+}
+
+.head {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+
+  .display {
+    font-size: clamp(30px, 7vw, 44px);
+  }
+}
+
+.avatar {
+  flex: none;
+  width: 60px;
+  height: 60px;
+  display: grid;
+  place-items: center;
+  border-radius: 20px;
+  background: var(--ms-blue);
+  color: #fff;
+  font-family: var(--ms-font-display);
+  font-size: 22px;
+  font-weight: 800;
+}
+
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+
+  h2 {
+    font-size: 18px;
+    font-weight: 800;
+  }
+}
+
+.small {
+  font-size: 12px;
+}

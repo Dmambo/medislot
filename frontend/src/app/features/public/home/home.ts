@@ -6,19 +6,22 @@ import { environment } from '../../../../environments/environment';
 import type { Centre, RendezVous, Specialite } from '../../../core/models/models';
 import { AuthService } from '../../../core/services/auth.service';
 import { BookingStateService } from '../../../core/services/booking-state.service';
+import { GuideService } from '../../../core/services/guide.service';
 import { capitalize, formatInstant, formatTime } from '../../../core/utils/dates';
+import { Guide, type GuideStep } from '../../../shared/components/guide/guide';
 import { Icon, iconForSpecialite } from '../../../shared/components/icon/icon';
 
 /** Accueil : recherche rapide, prochain rendez-vous, spécialités. */
 @Component({
   selector: 'ms-home',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [FormsModule, RouterLink, Icon],
+  imports: [FormsModule, RouterLink, Icon, Guide],
   templateUrl: './home.html',
   styleUrl: './home.scss',
 })
 export class Home {
   protected readonly auth = inject(AuthService);
+  protected readonly guide = inject(GuideService);
   private readonly booking = inject(BookingStateService);
   private readonly router = inject(Router);
   private readonly api = environment.apiUrl;
@@ -48,6 +51,17 @@ export class Home {
         .sort((a, b) => a.debut.localeCompare(b.debut))[0] ?? null
     );
   });
+
+  /** Guide de première visite : visiteur (sans compte) ou patient connecté. */
+  protected readonly guideKey = computed<'PATIENT' | 'VISITEUR'>(() => (this.auth.role() === 'PATIENT' ? 'PATIENT' : 'VISITEUR'));
+  protected readonly guideSteps = computed<GuideStep[]>(() => [
+    { icon: 'pin', title: 'Choisissez un centre', text: 'Puis la spécialité et le médecin qui vous conviennent.', link: '/reserver', linkLabel: 'Commencer' },
+    { icon: 'clock', title: 'Touchez une heure libre', text: 'Seules les heures vraiment disponibles sont affichées.' },
+    this.auth.role() === 'PATIENT'
+      ? { icon: 'check', title: 'Confirmez', text: 'Votre rendez-vous apparaît dans « Mes RDV ».', link: '/mes-rendez-vous', linkLabel: 'Mes rendez-vous' }
+      : { icon: 'user', title: 'Connectez-vous pour confirmer', text: 'Un compte gratuit suffit. Vos choix sont gardés.', link: '/inscription', linkLabel: 'Créer un compte' },
+    { icon: 'move', title: 'Un empêchement ?', text: 'Dans « Mes RDV », déplacez ou annulez votre rendez-vous en un clic.' },
+  ]);
 
   protected readonly prenom = computed(() => this.auth.user()?.nom.split(' ')[0] ?? '');
   protected readonly tileClasses = ['tile--blue', 'tile--amber', 'tile--ink', 'tile--white', 'tile--white'];

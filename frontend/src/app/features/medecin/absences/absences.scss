@@ -137,12 +137,22 @@
 
 .abs {
   display: flex;
+  flex-wrap: wrap;
   align-items: flex-start;
   gap: 10px;
   padding: 14px 16px;
   border-radius: 18px;
   background: var(--ms-surface);
   box-shadow: var(--ms-shadow-card);
+}
+
+.abs--editing {
+  box-shadow: inset 0 0 0 2px var(--ms-blue);
+}
+
+.abs__actions {
+  flex-basis: 100%;
+  justify-content: flex-end;
 }
 
 .abs--current {
@@ -185,22 +195,7 @@
   cursor: pointer;
 }
 
-.abs__del {
-  width: 40px;
-  height: 40px;
-  border: none;
-  border-radius: 999px;
-  display: grid;
-  place-items: center;
-  background: transparent;
-  color: var(--ms-ink-soft);
-  cursor: pointer;
 
-  &:hover {
-    background: var(--ms-danger-soft);
-    color: var(--ms-danger-ink);
-  }
-}
 
 .embedded {
   display: flex;
